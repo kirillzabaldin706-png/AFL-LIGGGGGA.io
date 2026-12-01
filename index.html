@@ -245,8 +245,26 @@
 </main>
 
 <footer>
-  <div class="container">
-    <p>© 2026 АФЛ — Любительская футбольная лига. Все права защищены.</p>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <strong>АФЛ</strong> — любительская футбольная лига
+      <div style="margin-top:8px;font-size:0.85rem;opacity:0.85">Связь: <a href="mailto:AFL-LIGA@mail.ru">AFL-LIGA@mail.ru</a> · <a href="contacts.html">Контакты</a></div>
+    </div>
+    <div class="footer-links">
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="terms.html">Пользовательское соглашение</a>
+      <a href="consent.html">Согласия на ПДн и фото</a>
+      <a href="stars-rules.html">Правила звёзд</a>
+      <a href="betting-rules.html">Правила ставок</a>
+      <a href="rules-league.html">Регламент лиги</a>
+      <a href="cookies.html">Cookie</a>
+      <a href="media-policy.html">Медиа</a>
+      <a href="disclaimer.html">Отказ от ответственности</a>
+      <a href="livestream-policy.html">Трансляции</a>
+    </div>
+    <div class="footer-note" style="font-size:0.8rem;opacity:0.75;margin-top:12px;max-width:640px;line-height:1.4">
+      «Звёзды» на сайте — виртуальные баллы, не деньги. Денежных ставок и вывода средств нет. Регистрация означает согласие с документами Лиги.
+    </div>
   </div>
 </footer>
 
@@ -298,7 +316,14 @@
         <button type="submit" class="btn-save" id="authSubmitBtn" style="width:100%">Войти</button>
         <button type="button" id="authSwitchBtn" class="btn-link">Нет аккаунта? Регистрация</button>
         <p class="auth-hint">За регистрацию начисляется <strong>1000 ⭐</strong></p>
-        <p class="auth-hint" style="font-size:.75rem;margin-top:8px">Регистрируясь, вы принимаете <a href="terms.html" target="_blank">Соглашение</a>, <a href="privacy.html" target="_blank">Политику</a> и <a href="stars-rules.html" target="_blank">Правила звёзд</a></p>
+        <label id="authConsentGroup" class="auth-consent" style="display:none;font-size:.78rem;line-height:1.35;margin:10px 0;gap:8px;align-items:flex-start;cursor:pointer">
+          <input type="checkbox" id="authConsent" style="margin-top:3px;flex-shrink:0">
+          <span>Я принимаю <a href="terms.html" target="_blank" rel="noopener">Соглашение</a>,
+          <a href="privacy.html" target="_blank" rel="noopener">Политику конфиденциальности</a>,
+          <a href="consent.html" target="_blank" rel="noopener">условия обработки ПДн</a>
+          и <a href="stars-rules.html" target="_blank" rel="noopener">Правила звёзд</a>. Мне есть 18 лет либо регистрация согласована с законным представителем.</span>
+        </label>
+        <p class="auth-hint" style="font-size:.75rem;margin-top:8px;opacity:.85">Вход: используйте email и пароль аккаунта АФЛ.</p>
       </form>
     </div>
   </div>

@@ -1433,3 +1433,9 @@ nav a{width:100%;text-align:center;padding:14px;color:var(--text)}
   .afl-bot-root { right: 12px; bottom: 12px; }
   .afl-bot-panel { width: calc(100vw - 24px); }
 }
+
+footer .footer-inner { display:flex; flex-direction:column; gap:14px; padding:28px 0; }
+footer .footer-links { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:0.85rem; }
+footer .footer-links a { opacity:0.9; text-decoration:none; }
+footer .footer-links a:hover { text-decoration:underline; }
+.auth-consent { display:flex; text-align:left; }

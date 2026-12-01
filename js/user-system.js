@@ -159,6 +159,10 @@ function openAuthModal(mode) {
   document.getElementById("authSwitchBtn").textContent =
     mode === "login" ? "Нет аккаунта? Регистрация" : "Уже есть аккаунт? Войти";
   document.getElementById("authNameGroup").style.display = mode === "register" ? "block" : "none";
+  const cg = document.getElementById("authConsentGroup");
+  if (cg) cg.style.display = mode === "register" ? "flex" : "none";
+  const cb = document.getElementById("authConsent");
+  if (cb) cb.checked = false;
   overlay.classList.add("active");
   document.body.style.overflow = "hidden";
 }
@@ -178,6 +182,11 @@ async function handleAuthSubmit(e) {
     if (mode === "register") {
       if (password.length < 6) return showToast("Пароль минимум 6 символов", true);
       if (password.length < 8) { showToast("Пароль не короче 8 символов", true); return; }
+      const cons = document.getElementById("authConsent");
+      if (!cons || !cons.checked) {
+        showToast("Примите соглашение и политику конфиденциальности", true);
+        return;
+      }
       if (password.length > 128) { showToast("Пароль слишком длинный", true); return; }
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       if (name) {
