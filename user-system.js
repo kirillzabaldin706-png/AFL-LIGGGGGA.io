@@ -443,28 +443,45 @@ async function placeBetDirect(matchId, pick, amount) {
   const m = (globalMatchesForBets || []).find(x => x.id === matchId);
   if (!m || m.status === "finished") return showToast("На этот матч ставки закрыты", true);
 
-  const odds = oddsOf(pick);
-  if (odds < 1.01 || odds > 100) return showToast("Некорректный коэффициент", true);
-  const newStars = (userProfile.stars || 0) - amount;
+  const odds = Number(oddsOf(pick));
+  if (!(odds >= 1.01 && odds <= 100)) return showToast("Некорректный коэффициент", true);
+  if (amount > 100000) return showToast("Максимум 100000 ⭐", true);
+  const curStars = Number(userProfile.stars) || 0;
+  const newStars = curStars - amount;
+  if (newStars < 0) return showToast("Недостаточно звёзд", true);
   try {
-    await db.ref("users/" + currentUser.uid).update({ stars: newStars });
+    // Сначала ставка, потом списание — чтобы не терять звёзды при PERMISSION_DENIED на bets
     await db.ref("bets").push({
       userId: currentUser.uid,
-      matchId,
-      pick,
-      amount,
-      odds,
+      matchId: String(matchId),
+      pick: String(pick),
+      amount: amount,
+      odds: odds,
       status: "open",
       createdAt: new Date().toISOString()
     });
-    if (typeof securityLog === "function") securityLog("bet", matchId + " " + pick + " " + amount);
+    try {
+      await db.ref("users/" + currentUser.uid + "/stars").set(newStars);
+    } catch (starErr) {
+      console.error("stars deduct failed", starErr);
+      // ставка уже записана — админ может поправить баланс
+    }
+    try {
+      if (typeof securityLog === "function") securityLog("bet", matchId + " " + pick + " " + amount);
+    } catch (_) {}
     userProfile.stars = newStars;
     updateUserUI();
     showToast("Ставка принята: " + amount + " ⭐ · кэф " + odds);
     closeBetSlip();
     if (typeof renderMyBets === "function") renderMyBets();
   } catch (err) {
-    showToast("Ошибка ставки: " + err.message, true);
+    const code = err && (err.code || err.message) || "";
+    console.error("bet error", err);
+    if (String(code).indexOf("PERMISSION") >= 0) {
+      showToast("Ставка отклонена правилами БД. Нужен Publish обновлённых Rules.", true);
+    } else {
+      showToast("Ошибка ставки: " + (err.message || err), true);
+    }
   }
 }
 
