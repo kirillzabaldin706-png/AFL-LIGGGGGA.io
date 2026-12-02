@@ -1,6 +1,7 @@
-// ============================================
-// FIREBASE CONFIG
-// ============================================
+// FIREBASE — веб-ключ публичный по дизайну Google. Защита = Rules + HTTP referrer.
+// Не оборачиваем в IIFE, чтобы db/auth были глобальными для app.js / admin.js
+window.AFL_DEBUG = window.AFL_DEBUG === true;
+
 const firebaseConfig = {
   apiKey: "AIzaSyDwkGuJuGvIbWgbaaDBgrSXOP6psvazWnY",
   authDomain: "afl-liga.firebaseapp.com",
@@ -12,47 +13,57 @@ const firebaseConfig = {
   measurementId: "G-KJEGKKP6KJ"
 };
 
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
 const db = firebase.database();
 const auth = firebase.auth();
+window.db = db;
+window.auth = auth;
 
-// Email админов (только они могут зайти в admin.html и писать в БД)
-const ADMIN_EMAILS = [
-  "AFL-LIGA@mail.ru",
-  "admin@afl-league.ru",
-  "admin@afl.ru"
-];
+const ADMIN_EMAILS = ["AFL-LIGA@mail.ru", "afl-liga@mail.ru"];
+window.ADMIN_EMAILS = ADMIN_EMAILS;
 
 function isAdminUser(user) {
   if (!user || !user.email) return false;
-  return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
+  const email = String(user.email).trim().toLowerCase();
+  return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
 }
+window.isAdminUser = isAdminUser;
 
-// ============================================
-// IMGBB API KEY
-// ============================================
 const IMGBB_API_KEY = "7211b469b211fbe8eddf7285042eb17d";
+window.IMGBB_API_KEY = IMGBB_API_KEY;
 
 async function uploadToImgbb(file) {
   if (!file) return null;
+  if (typeof validateImageFile === "function") {
+    const check = validateImageFile(file);
+    if (!check.ok) {
+      if (typeof showToast === "function") showToast(check.error || "Файл отклонён", true);
+      return null;
+    }
+  }
   const formData = new FormData();
   formData.append("image", file);
   try {
-    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+    const res = await fetch("https://api.imgbb.com/1/upload?key=" + IMGBB_API_KEY, {
       method: "POST",
       body: formData
     });
     const data = await res.json();
     if (data.success) return data.data.url;
-    throw new Error(data.error?.message || "Upload failed");
+    throw new Error((data.error && data.error.message) || "Upload failed");
   } catch (err) {
     console.error("ImgBB upload error:", err);
-    showToast("Ошибка загрузки изображения", true);
+    if (typeof showToast === "function") showToast("Ошибка загрузки изображения", true);
     return null;
   }
 }
+window.uploadToImgbb = uploadToImgbb;
 
-function showToast(msg, isError = false) {
+function showToast(msg, isError) {
+  isError = !!isError;
   let toast = document.querySelector(".toast");
   if (!toast) {
     toast = document.createElement("div");
@@ -62,13 +73,15 @@ function showToast(msg, isError = false) {
   toast.textContent = msg;
   toast.classList.toggle("error", isError);
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 3000);
+  setTimeout(function () { toast.classList.remove("show"); }, 4000);
 }
+window.showToast = showToast;
 
 function getPlayerPhoto(player) {
   const placeholder = "https://via.placeholder.com/120x120?text=?";
   if (!player) return { url: placeholder, blurred: true };
   const url = player.photo || placeholder;
   const blurred = !player.consent;
-  return { url, blurred };
+  return { url: url, blurred: blurred };
 }
+window.getPlayerPhoto = getPlayerPhoto;
