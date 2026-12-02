@@ -548,6 +548,22 @@ function renderStaff(list) {
 // ========== ФОН / ЭМБЛЕМА ==========
 function applySiteSettings(settings) {
   if (!settings) return;
+  if (settings.primary) document.documentElement.style.setProperty("--primary", settings.primary);
+  if (settings.accent) document.documentElement.style.setProperty("--accent", settings.accent);
+  if (settings.pageBg) {
+    document.documentElement.style.setProperty("--bg", settings.pageBg);
+    document.body.style.background = settings.pageBg;
+  }
+  const hero = document.querySelector(".hero");
+  if (hero) {
+    if (settings.heroBg) {
+      hero.style.backgroundImage = "linear-gradient(rgba(15,23,42,.55),rgba(15,23,42,.65)),url(\"" + settings.heroBg + "\")";
+      hero.style.backgroundSize = "cover";
+      hero.style.backgroundPosition = "center";
+    }
+    if (settings.heroLive) hero.classList.add("hero-live");
+    else hero.classList.remove("hero-live");
+  }
   if (settings.emblemUrl) {
     document.body.classList.add("has-bg-emblem");
     document.body.style.setProperty("--site-emblem", `url("${settings.emblemUrl}")`);

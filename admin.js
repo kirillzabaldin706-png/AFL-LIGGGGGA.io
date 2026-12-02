@@ -306,7 +306,8 @@ function setupMatchForm() {
       awayRed: num("matchAwayRed"),
       scorers: document.getElementById("matchScorers")?.value?.trim() || "",
       tournamentId: document.getElementById("matchTournament")?.value || "",
-      stage: document.getElementById("matchStage")?.value || "regular",
+      stage: document.getElementById("matchStage")?.value,
+      groupId: document.getElementById("matchGroupId")?.value || "" || "regular",
       streamUrl: document.getElementById("matchStreamUrl")?.value?.trim() || "",
       featured: !!document.getElementById("matchFeatured")?.checked,
       homePenalties: num("matchHomePen"),
@@ -577,6 +578,82 @@ function resetAdForm() {
 }
 
 // ===== ТУРНИРЫ =====
+
+// ===== Группы турнира =====
+let tournamentGroupsState = [];
+
+function uidGroup() {
+  return "g_" + Math.random().toString(36).slice(2, 9);
+}
+
+function normalizeGroups(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.map(g => ({
+    id: g.id || uidGroup(),
+    name: g.name || "Группа",
+    teamIds: Array.isArray(g.teamIds) ? g.teamIds : Object.values(g.teamIds || {}).filter(Boolean)
+  }));
+  return Object.entries(raw).map(([id, g]) => ({
+    id: g.id || id,
+    name: (g && g.name) || "Группа",
+    teamIds: Array.isArray(g?.teamIds) ? g.teamIds : Object.values(g?.teamIds || {}).filter(Boolean)
+  }));
+}
+
+function renderTournamentGroupsEditor() {
+  const box = document.getElementById("tournamentGroupsEditor");
+  if (!box) return;
+  if (!tournamentGroupsState.length) {
+    box.innerHTML = '<p style="font-size:0.85rem;opacity:0.65">Групп нет — будет одна общая таблица. Нажмите «+ Группа».</p>';
+    return;
+  }
+  const teamOpts = (cache.teams || []).map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+  box.innerHTML = tournamentGroupsState.map((g, idx) => {
+    const selected = new Set(g.teamIds || []);
+    const checks = (cache.teams || []).map(t => {
+      const c = selected.has(t.id) ? " checked" : "";
+      return `<label style="display:flex;gap:6px;align-items:center;font-size:0.82rem"><input type="checkbox" data-gidx="${idx}" value="${t.id}"${c} style="width:auto;margin:0"> ${t.name}</label>`;
+    }).join("");
+    return `<div class="group-editor-card" data-idx="${idx}">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <input type="text" value="${(g.name || "").replace(/"/g, "&quot;")}" data-gname="${idx}" placeholder="Группа A" style="flex:1">
+        <button type="button" class="btn-delete" data-gdel="${idx}">Удалить</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;max-height:140px;overflow:auto">${checks || "Нет команд"}</div>
+    </div>`;
+  }).join("");
+
+  box.querySelectorAll("[data-gname]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = +inp.getAttribute("data-gname");
+      if (tournamentGroupsState[i]) tournamentGroupsState[i].name = inp.value;
+    });
+  });
+  box.querySelectorAll("[data-gdel]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = +btn.getAttribute("data-gdel");
+      tournamentGroupsState.splice(i, 1);
+      renderTournamentGroupsEditor();
+    });
+  });
+  box.querySelectorAll("input[type=checkbox][data-gidx]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      const i = +cb.getAttribute("data-gidx");
+      const ids = Array.from(box.querySelectorAll(`input[data-gidx="${i}"]:checked`)).map(x => x.value);
+      if (tournamentGroupsState[i]) tournamentGroupsState[i].teamIds = ids;
+    });
+  });
+}
+
+function collectTournamentGroups() {
+  return tournamentGroupsState.map(g => ({
+    id: g.id || uidGroup(),
+    name: (g.name || "Группа").trim() || "Группа",
+    teamIds: Array.isArray(g.teamIds) ? g.teamIds : []
+  })).filter(g => g.name);
+}
+
+
 function getSelectedTournamentTeamIds() {
   return Array.from(document.querySelectorAll("#tournamentTeamsBox input[type=checkbox]:checked"))
     .map(cb => cb.value)
@@ -628,7 +705,30 @@ function setupTournamentForm() {
         showToast("Загрузка эмблемы...");
         logo = await uploadToImgbb(file) || logo;
       }
-      const data = { name, season, active, teamIds, logo: logo || "" };
+      let bgImage = document.getElementById("tournamentBgImageUrl")?.value?.trim() || "";
+      const bgFile = document.getElementById("tournamentBgFile")?.files?.[0];
+      if (bgFile) {
+        showToast("Загрузка фона...");
+        bgImage = await uploadToImgbb(bgFile) || bgImage;
+      }
+      const bgValue = document.getElementById("tournamentBgValue")?.value?.trim() || "";
+      const bgLive = !!document.getElementById("tournamentBgLive")?.checked;
+      const groups = typeof collectTournamentGroups === "function" ? collectTournamentGroups() : [];
+      let allIds = teamIds;
+      if (groups.length) {
+        const set = new Set(teamIds);
+        groups.forEach(g => (g.teamIds || []).forEach(tid => set.add(tid)));
+        allIds = Array.from(set);
+      }
+      const data = {
+        name, season, active,
+        teamIds: allIds,
+        logo: logo || "",
+        bgImage: bgImage || "",
+        bgValue: bgValue || "",
+        bgLive: bgLive,
+        groups: groups
+      };
       if (id) { await db.ref("tournaments/" + id).update(data); showToast("Обновлено"); }
       else { await db.ref("tournaments").push(data); showToast("Добавлено"); }
       resetTournamentForm(); await loadAdminData();
@@ -673,6 +773,16 @@ function editTournament(id) {
   if (tlu) tlu.value = t.logo || "";
   const tlf = document.getElementById("tournamentLogo");
   if (tlf) tlf.value = "";
+  const bgVal = document.getElementById("tournamentBgValue");
+  if (bgVal) bgVal.value = t.bgValue || "";
+  const bgImg = document.getElementById("tournamentBgImageUrl");
+  if (bgImg) bgImg.value = t.bgImage || "";
+  const bgLive = document.getElementById("tournamentBgLive");
+  if (bgLive) bgLive.checked = !!t.bgLive;
+  if (typeof normalizeGroups === "function") {
+    tournamentGroupsState = normalizeGroups(t.groups);
+    renderTournamentGroupsEditor();
+  }
   fillTournamentTeamsBox(Array.isArray(t.teamIds) ? t.teamIds : []);
   document.getElementById("tournamentFormTitle").textContent = "Редактировать турнир";
 }
@@ -683,6 +793,16 @@ function resetTournamentForm() {
   document.getElementById("tournamentFormTitle").textContent = "Добавить турнир";
   const tlu = document.getElementById("tournamentLogoUrl");
   if (tlu) tlu.value = "";
+  const bgVal = document.getElementById("tournamentBgValue");
+  if (bgVal) bgVal.value = "";
+  const bgImg = document.getElementById("tournamentBgImageUrl");
+  if (bgImg) bgImg.value = "";
+  const bgLive = document.getElementById("tournamentBgLive");
+  if (bgLive) bgLive.checked = false;
+  if (typeof tournamentGroupsState !== "undefined") {
+    tournamentGroupsState = [];
+    if (typeof renderTournamentGroupsEditor === "function") renderTournamentGroupsEditor();
+  }
   fillTournamentTeamsBox([]);
 }
 
@@ -897,7 +1017,7 @@ function setupSettingsForm() {
       if (prev) { prev.src = URL.createObjectURL(f); prev.style.display = "block"; }
     }
   });
-  document.getElementById("settingsForm")?.addEventListener("submit", async e => {
+  document.getElementById("settingsForm") /* palette hook */?.addEventListener("submit", async e => {
     e.preventDefault();
     const siteTitle = document.getElementById("settingsTitle").value.trim();
     const upcomingOn = document.getElementById("settingsUpcomingOn")?.checked !== false;
@@ -1218,3 +1338,167 @@ async function adminSettleAllBets() {
     showToast("Ошибка: " + (e.message || e), true);
   }
 }
+
+
+// Tournament UI extras
+document.getElementById("tournamentAddGroupBtn")?.addEventListener("click", () => {
+  const n = tournamentGroupsState.length;
+  const letter = String.fromCharCode(65 + (n % 26));
+  tournamentGroupsState.push({ id: uidGroup(), name: "Группа " + letter, teamIds: [] });
+  renderTournamentGroupsEditor();
+});
+
+document.getElementById("tournamentBgPalette")?.querySelectorAll(".swatch").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const v = btn.getAttribute("data-bg") || "";
+    const inp = document.getElementById("tournamentBgValue");
+    if (inp) inp.value = v;
+  });
+});
+document.getElementById("tournamentBgColorPick")?.addEventListener("input", e => {
+  const inp = document.getElementById("tournamentBgValue");
+  if (inp) inp.value = e.target.value;
+});
+
+const _origResetTournament = typeof resetTournamentForm === "function" ? resetTournamentForm : null;
+window.resetTournamentForm = function() {
+  document.getElementById("tournamentId") && (document.getElementById("tournamentId").value = "");
+  document.getElementById("tournamentName") && (document.getElementById("tournamentName").value = "");
+  document.getElementById("tournamentSeason") && (document.getElementById("tournamentSeason").value = "");
+  document.getElementById("tournamentActive") && (document.getElementById("tournamentActive").checked = true);
+  document.getElementById("tournamentLogoUrl") && (document.getElementById("tournamentLogoUrl").value = "");
+  document.getElementById("tournamentLogo") && (document.getElementById("tournamentLogo").value = "");
+  document.getElementById("tournamentBgValue") && (document.getElementById("tournamentBgValue").value = "");
+  document.getElementById("tournamentBgImageUrl") && (document.getElementById("tournamentBgImageUrl").value = "");
+  document.getElementById("tournamentBgFile") && (document.getElementById("tournamentBgFile").value = "");
+  document.getElementById("tournamentBgLive") && (document.getElementById("tournamentBgLive").checked = false);
+  tournamentGroupsState = [];
+  renderTournamentGroupsEditor();
+  fillTournamentTeamsBox([]);
+  const title = document.getElementById("tournamentFormTitle");
+  if (title) title.textContent = "Добавить турнир";
+};
+
+window.editTournament = function(id) {
+  const t = (cache.tournaments || []).find(x => x.id === id);
+  if (!t) return;
+  document.getElementById("tournamentId").value = t.id;
+  document.getElementById("tournamentName").value = t.name || "";
+  document.getElementById("tournamentSeason").value = t.season || "";
+  document.getElementById("tournamentActive").checked = t.active !== false;
+  document.getElementById("tournamentLogoUrl").value = t.logo || "";
+  const bgVal = document.getElementById("tournamentBgValue");
+  if (bgVal) bgVal.value = t.bgValue || "";
+  const bgImg = document.getElementById("tournamentBgImageUrl");
+  if (bgImg) bgImg.value = t.bgImage || "";
+  const bgLive = document.getElementById("tournamentBgLive");
+  if (bgLive) bgLive.checked = !!t.bgLive;
+  tournamentGroupsState = normalizeGroups(t.groups);
+  renderTournamentGroupsEditor();
+  fillTournamentTeamsBox(t.teamIds || []);
+  const title = document.getElementById("tournamentFormTitle");
+  if (title) title.textContent = "Редактировать турнир";
+  document.getElementById("panel-tournaments")?.scrollIntoView({ behavior: "smooth" });
+};
+
+// Settings palette
+document.getElementById("settingsPresetPalette")?.querySelectorAll(".preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = document.getElementById("settingsPrimary");
+    const a = document.getElementById("settingsAccent");
+    const b = document.getElementById("settingsPageBg");
+    if (p) p.value = btn.getAttribute("data-primary") || p.value;
+    if (a) a.value = btn.getAttribute("data-accent") || a.value;
+    if (b) b.value = btn.getAttribute("data-bg") || b.value;
+  });
+});
+
+
+// Оформление: палитра + hero
+(function enhanceSettingsForm() {
+  const form = document.getElementById("settingsForm");
+  if (!form || form.dataset.palette === "1") return;
+  form.dataset.palette = "1";
+  form.addEventListener("submit", async function (e) {
+    // runs in addition — merge via timeout after default handler may race; better patch data in capture
+  }, true);
+})();
+
+async function saveSettingsExtras(base) {
+  const primary = document.getElementById("settingsPrimary")?.value || "#1e3a5f";
+  const accent = document.getElementById("settingsAccent")?.value || "#e11d48";
+  const pageBg = document.getElementById("settingsPageBg")?.value || "#f1f5f9";
+  let heroBg = document.getElementById("settingsHeroBgUrl")?.value?.trim() || "";
+  const heroFile = document.getElementById("settingsHeroBgFile")?.files?.[0];
+  if (heroFile) {
+    heroBg = await uploadToImgbb(heroFile) || heroBg;
+  }
+  const heroLive = !!document.getElementById("settingsHeroLive")?.checked;
+  return Object.assign({}, base || {}, { primary, accent, pageBg, heroBg, heroLive });
+}
+
+// Monkey-patch settings submit if exists
+(function() {
+  const form = document.getElementById("settingsForm");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    // Let existing listener run; we also write palette keys
+    setTimeout(async () => {
+      try {
+        const primary = document.getElementById("settingsPrimary")?.value;
+        const accent = document.getElementById("settingsAccent")?.value;
+        const pageBg = document.getElementById("settingsPageBg")?.value;
+        let heroBg = document.getElementById("settingsHeroBgUrl")?.value?.trim() || "";
+        const heroFile = document.getElementById("settingsHeroBgFile")?.files?.[0];
+        if (heroFile) heroBg = await uploadToImgbb(heroFile) || heroBg;
+        const heroLive = !!document.getElementById("settingsHeroLive")?.checked;
+        const patch = {};
+        if (primary) patch.primary = primary;
+        if (accent) patch.accent = accent;
+        if (pageBg) patch.pageBg = pageBg;
+        if (heroBg) patch.heroBg = heroBg;
+        patch.heroLive = heroLive;
+        await db.ref("settings").update(patch);
+      } catch (err) { console.error(err); }
+    }, 800);
+  });
+})();
+
+// Show assistant only after admin ready
+(function gateAssistant() {
+  function show() {
+    document.body.classList.add("admin-ready");
+    const fab = document.getElementById("aflBotFab");
+    if (fab) fab.style.display = "flex";
+  }
+  function hide() {
+    document.body.classList.remove("admin-ready");
+    const fab = document.getElementById("aflBotFab");
+    const panel = document.getElementById("aflBotPanel");
+    if (fab) fab.style.display = "none";
+    if (panel) panel.hidden = true;
+  }
+  hide();
+  if (typeof auth !== "undefined") {
+    auth.onAuthStateChanged(user => {
+      if (user && typeof isAdminUser === "function" && isAdminUser(user)) show();
+      else hide();
+    });
+  }
+  window.__aflShowAssistant = show;
+  window.__aflHideAssistant = hide;
+})();
+
+
+// Группы в форме матча
+function fillMatchGroups(tournamentId, selected) {
+  const sel = document.getElementById("matchGroupId");
+  if (!sel) return;
+  const t = (cache.tournaments || []).find(x => x.id === tournamentId);
+  const groups = t ? (Array.isArray(t.groups) ? t.groups : Object.values(t.groups || {})) : [];
+  sel.innerHTML = '<option value="">— не указана —</option>' +
+    groups.map(g => `<option value="${g.id}" ${selected === g.id ? "selected" : ""}>${g.name || g.id}</option>`).join("");
+}
+document.getElementById("matchTournament")?.addEventListener("change", e => {
+  fillMatchGroups(e.target.value, "");
+});

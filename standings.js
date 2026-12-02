@@ -288,3 +288,149 @@ function bindSortHeaders(table, tournamentKey) {
 function initTableSorting() {
   // сортировка вешается при renderStandingsByTournaments
 }
+
+
+// --- override with groups + chrome ---
+
+function tournamentChromeStyle(t) {
+  if (!t) return "";
+  const parts = [];
+  if (t.bgImage) {
+    parts.push(`background-image:linear-gradient(rgba(15,23,42,.55),rgba(15,23,42,.72)),url("${String(t.bgImage).replace(/"/g, "")}")`);
+    parts.push("background-size:cover");
+    parts.push("background-position:center");
+  } else if (t.bgValue) {
+    parts.push(`background:${String(t.bgValue).replace(/;/g, "")}`);
+  } else {
+    parts.push("background:linear-gradient(135deg,#1e3a5f,#0f172a)");
+  }
+  return parts.join(";");
+}
+
+/**
+ * Таблицы по турнирам; если у турнира есть groups — отдельная таблица на каждую группу.
+ */
+function renderStandingsByTournaments(matches, teams, tournaments) {
+  const root = document.getElementById("standings") || document.getElementById("standings-root") || document.querySelector(".standings-wrap");
+  // Prefer container used on site
+  let host = document.getElementById("standings-by-tournament");
+  if (!host) {
+    // fallback: old table body area
+    const section = document.getElementById("standings-section") || document.querySelector("#standings")?.parentElement;
+    host = document.getElementById("standings");
+  }
+  // Build into #standings-by-tournament if exists, else replace standings parent content structure
+  host = document.getElementById("standings-by-tournament");
+  if (!host) {
+    // create wrapper near standings
+    const oldTable = document.querySelector("#standings")?.closest(".table-wrap") || document.querySelector("#standings");
+    if (oldTable && oldTable.parentElement) {
+      host = document.createElement("div");
+      host.id = "standings-by-tournament";
+      oldTable.parentElement.insertBefore(host, oldTable);
+      oldTable.style.display = "none";
+    } else {
+      return;
+    }
+  }
+
+  const list = Array.isArray(tournaments) ? [...tournaments] : [];
+  list.sort((a, b) => {
+    if (a.active === false && b.active !== false) return 1;
+    if (b.active === false && a.active !== false) return -1;
+    return String(a.name || "").localeCompare(String(b.name || ""), "ru");
+  });
+
+  if (!list.length) {
+    // legacy single table
+    const rows = calculateStandings(matches, teams, null, null);
+    host.innerHTML = `<div class="tournament-standings-block"><h3 class="tournament-standings-title">Турнирная таблица</h3>${standingsTableHtml(rows, "all")}</div>`;
+    bindAllSort(host);
+    return;
+  }
+
+  let html = "";
+  list.forEach(t => {
+    if (t.active === false) return;
+    const live = t.bgLive ? " tournament-standings-live" : "";
+    const style = tournamentChromeStyle(t);
+    const logo = t.logo ? `<img class="tournament-badge" src="${t.logo}" alt="" onerror="this.style.display='none'">` : `<span class="tournament-badge-fallback">🏆</span>`;
+    html += `<div class="tournament-standings-block${live}" style="${style}">
+      <div class="tournament-standings-head">
+        ${logo}
+        <div>
+          <h3 class="tournament-standings-title">${escapeSt(t.name || "Турнир")}</h3>
+          ${t.season ? `<div class="tournament-season">${escapeSt(t.season)}</div>` : ""}
+        </div>
+      </div>`;
+
+    const groups = normalizeTournamentGroups(t.groups);
+    if (groups.length) {
+      groups.forEach(g => {
+        const enrolled = g.teamIds && g.teamIds.length ? g.teamIds : (t.teamIds || []);
+        const rows = calculateStandings(matches, teams, t.id, enrolled);
+        // filter rows to enrolled if needed
+        const filtered = enrolled && enrolled.length ? rows.filter(r => enrolled.includes(r.id) || enrolled.includes(r.teamId)) : rows;
+        html += `<div class="group-table-wrap"><h4 class="group-title">${escapeSt(g.name || "Группа")}</h4>${standingsTableHtml(filtered.length ? filtered : rows, t.id + "_" + g.id)}</div>`;
+      });
+    } else {
+      const enrolled = t.teamIds || [];
+      const rows = calculateStandings(matches, teams, t.id, enrolled);
+      html += standingsTableHtml(rows, t.id);
+    }
+    html += `</div>`;
+  });
+
+  // orphan matches without tournament
+  const hasOrphan = (matches || []).some(m => m.status === "finished" && !m.tournamentId);
+  if (hasOrphan) {
+    const rows = calculateStandings(matches, teams, "__none__", null);
+    if (rows.length) {
+      html += `<div class="tournament-standings-block" style="background:#334155"><div class="tournament-standings-head"><span class="tournament-badge-fallback">📋</span><h3 class="tournament-standings-title">Без турнира</h3></div>${standingsTableHtml(rows, "none")}</div>`;
+    }
+  }
+
+  host.innerHTML = html || "<p class='empty-hint'>Нет активных турниров</p>";
+  bindAllSort(host);
+}
+
+function escapeSt(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function normalizeTournamentGroups(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  return Object.keys(raw).map(k => ({ id: raw[k].id || k, ...(raw[k] || {}) }));
+}
+
+function standingsTableHtml(rows, key) {
+  if (!rows || !rows.length) {
+    return `<p class="empty-hint" style="color:rgba(255,255,255,.75)">Пока нет результатов</p>`;
+  }
+  const body = rows.map((r, i) => {
+    const name = escapeSt(r.name || r.teamName || "—");
+    const logo = r.logo ? `<img src="${escapeSt(r.logo)}" alt="" class="standings-logo" onerror="this.style.display='none'">` : "";
+    return `<tr>
+      <td>${i + 1}</td>
+      <td class="team-cell">${logo}<span>${name}</span></td>
+      <td>${r.played || 0}</td>
+      <td>${r.win || r.won || 0}</td>
+      <td>${r.draw || r.drawn || 0}</td>
+      <td>${r.lose || r.lost || 0}</td>
+      <td>${r.gf || 0}:${r.ga || 0}</td>
+      <td><strong>${r.points != null ? r.points : (r.pts || 0)}</strong></td>
+    </tr>`;
+  }).join("");
+  return `<div class="table-wrap standings-table-wrap"><table class="standings-table" data-key="${escapeSt(key)}">
+    <thead><tr>
+      <th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th>
+    </tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
+}
+
+function bindAllSort(host) {
+  // optional: skip complex sort for styled tables
+}

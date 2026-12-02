@@ -13,6 +13,17 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<style>
+.color-palette{display:flex;flex-wrap:wrap;gap:8px}
+.color-palette .swatch{width:36px;height:36px;border-radius:10px;border:2px solid #e2e8f0;cursor:pointer;padding:0}
+.color-palette .swatch.active{outline:2px solid #3b82f6;outline-offset:2px}
+.group-editor-card{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc}
+.group-editor-card input[type=text]{margin-bottom:8px}
+#aflBotFab,#aflBotPanel{display:none !important}
+body.admin-ready #aflBotFab{display:flex !important}
+body.admin-ready #aflBotPanel[hidden]{display:none !important}
+body.admin-ready #aflBotPanel:not([hidden]){display:flex !important}
+</style>
 </head>
 <body class="admin-body">
 
@@ -336,6 +347,33 @@
           <div class="form-row">
             <div class="form-group"><label>Эмблема турнира (файл)</label><input type="file" id="tournamentLogo" accept="image/*"></div>
             <div class="form-group"><label>или URL эмблемы</label><input type="url" id="tournamentLogoUrl" placeholder="https://..."></div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Фон блока турнира на сайте</label>
+              <div class="form-row">
+                <div class="form-group"><label>Цвет / градиент</label>
+                  <div class="color-palette" id="tournamentBgPalette">
+                    <button type="button" class="swatch" data-bg="#0f172a" style="background:#0f172a" title="Тёмный"></button>
+                    <button type="button" class="swatch" data-bg="linear-gradient(135deg,#1e3a5f,#0f172a)" style="background:linear-gradient(135deg,#1e3a5f,#0f172a)" title="Синий"></button>
+                    <button type="button" class="swatch" data-bg="linear-gradient(135deg,#7f1d1d,#1c1917)" style="background:linear-gradient(135deg,#7f1d1d,#1c1917)" title="Красный"></button>
+                    <button type="button" class="swatch" data-bg="linear-gradient(135deg,#065f46,#022c22)" style="background:linear-gradient(135deg,#065f46,#022c22)" title="Зелёный"></button>
+                    <button type="button" class="swatch" data-bg="linear-gradient(135deg,#5b21b6,#1e1b4b)" style="background:linear-gradient(135deg,#5b21b6,#1e1b4b)" title="Фиолетовый"></button>
+                    <button type="button" class="swatch" data-bg="linear-gradient(120deg,#0ea5e9,#6366f1,#ec4899)" style="background:linear-gradient(120deg,#0ea5e9,#6366f1,#ec4899)" title="Живой"></button>
+                  </div>
+                  <input type="color" id="tournamentBgColorPick" value="#1e3a5f" title="Свой цвет" style="width:48px;height:36px;border:none;cursor:pointer;margin-top:8px">
+                  <input type="text" id="tournamentBgValue" placeholder="цвет или CSS gradient" style="margin-top:6px">
+                </div>
+                <div class="form-group"><label>Фон-фото (файл)</label><input type="file" id="tournamentBgFile" accept="image/*">
+                  <input type="url" id="tournamentBgImageUrl" placeholder="или URL фона" style="margin-top:6px">
+                  <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.85rem"><input type="checkbox" id="tournamentBgLive" style="width:auto"> «Живой» фон (лёгкая анимация)</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Группы турнира (A / B / C… → потом плей-офф)</label>
+              <p style="font-size:0.82rem;opacity:0.75;margin:4px 0 8px">Добавьте группы и распределите команды. В матче укажите группу или стадию плей-офф.</p>
+              <div id="tournamentGroupsEditor"></div>
+              <button type="button" class="btn-reset" id="tournamentAddGroupBtn" style="margin-top:8px">+ Группа</button>
+            </div>
           </div>
           <div class="form-group">
             <label>Команды-участники турнира</label>
@@ -446,6 +484,26 @@
         <h3>Оформление сайта</h3>
         <form id="settingsForm">
           <div class="form-group"><label>Заголовок сайта (hero)</label><input type="text" id="settingsTitle" placeholder="АФЛ 2026"></div>
+          <div class="form-group">
+            <label>Палитра сайта</label>
+            <div class="form-row">
+              <div class="form-group"><label>Основной цвет</label><input type="color" id="settingsPrimary" value="#1e3a5f"></div>
+              <div class="form-group"><label>Акцент</label><input type="color" id="settingsAccent" value="#e11d48"></div>
+              <div class="form-group"><label>Фон страницы</label><input type="color" id="settingsPageBg" value="#f1f5f9"></div>
+            </div>
+            <div class="color-palette" id="settingsPresetPalette" style="margin-top:8px">
+              <button type="button" class="swatch preset" data-primary="#1e3a5f" data-accent="#e11d48" data-bg="#f1f5f9" style="background:linear-gradient(135deg,#1e3a5f,#e11d48)" title="Классика"></button>
+              <button type="button" class="swatch preset" data-primary="#0f766e" data-accent="#f59e0b" data-bg="#f0fdfa" style="background:linear-gradient(135deg,#0f766e,#f59e0b)" title="Изумруд"></button>
+              <button type="button" class="swatch preset" data-primary="#4c1d95" data-accent="#ec4899" data-bg="#faf5ff" style="background:linear-gradient(135deg,#4c1d95,#ec4899)" title="Неон"></button>
+              <button type="button" class="swatch preset" data-primary="#1c1917" data-accent="#22c55e" data-bg="#fafaf9" style="background:linear-gradient(135deg,#1c1917,#22c55e)" title="Тёмный спорт"></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Фон hero (картинка)</label>
+            <input type="file" id="settingsHeroBgFile" accept="image/*">
+            <input type="url" id="settingsHeroBgUrl" placeholder="или URL" style="margin-top:6px">
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:0.85rem"><input type="checkbox" id="settingsHeroLive" style="width:auto"> Живые обои (анимация градиента)</label>
+          </div>
           <div class="form-group">
             <label>Фон / эмблема АФЛ (повторяется на фоне)</label>
             <div class="upload-btn-wrap">
