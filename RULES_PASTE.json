@@ -53,6 +53,8 @@
     },
 
     "users": {
+      ".read": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
+      ".write": false,
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
         ".write": "auth != null && (auth.uid == $uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
@@ -73,15 +75,16 @@
 
     "bets": {
       ".read": "auth != null",
+      ".write": false,
       "$betId": {
         ".read": "auth != null && (data.child('userId').val() == auth.uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
         ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru' || (!data.exists() && newData.child('userId').val() == auth.uid && newData.child('status').val() == 'open') || (data.exists() && data.child('userId').val() == auth.uid && newData.child('userId').val() == data.child('userId').val() && newData.child('amount').val() == data.child('amount').val() && newData.child('odds').val() == data.child('odds').val()))",
-        ".validate": "newData.hasChildren(['userId', 'matchId', 'pick', 'amount', 'odds', 'status']) && newData.child('userId').isString() && newData.child('matchId').isString() && newData.child('pick').isString() && newData.child('pick').val().length <= 80 && newData.child('amount').isNumber() && newData.child('amount').val() >= 10 && newData.child('amount').val() <= 100000 && newData.child('odds').isNumber() && newData.child('odds').val() >= 1.01 && newData.child('odds').val() <= 100 && newData.child('status').val().matches(/^(open|won|lost)$/)"
+        ".validate": "newData.hasChildren(['userId', 'matchId', 'pick', 'amount', 'odds', 'status']) && newData.child('userId').isString() && newData.child('matchId').isString() && newData.child('pick').isString() && newData.child('pick').val().length <= 80 && newData.child('amount').isNumber() && newData.child('amount').val() >= 10 && newData.child('amount').val() <= 100000 && newData.child('odds').isNumber() && newData.child('odds').val() >= 1.01 && newData.child('odds').val() <= 100 && newData.child('status').val().matches(/^(open|won|lost|cancelled)$/)"
       }
     },
 
     "purchases": {
-      ".read": "auth != null",
+      ".read": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
       "$id": {
         ".read": "auth != null && (data.child('userId').val() == auth.uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
         ".write": "auth != null && ((!data.exists() && newData.child('userId').val() == auth.uid) || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",

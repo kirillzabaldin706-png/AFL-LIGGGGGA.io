@@ -354,7 +354,14 @@ function renderUpcomingHero(matches, teams, settings) {
   });
 }
 
-function renderPlayoffs(matches, teams) {
+function tournamentNameById(tid, tournaments) {
+  if (!tid) return "";
+  const list = tournaments || window.globalTournaments || [];
+  const t = list.find(x => x.id === tid);
+  return t ? (t.name + (t.season ? " · " + t.season : "")) : "";
+}
+
+function renderPlayoffs(matches, teams, tournaments) {
   const root = document.getElementById("playoffs-root");
   if (!root) return;
   const order = ["r16", "qf", "sf", "third", "final"];
@@ -367,11 +374,17 @@ function renderPlayoffs(matches, teams) {
     r16: "1/8 финала", qf: "1/4 финала", sf: "1/2 финала",
     final: "🏆 Финал", third: "Матч за 3-е место"
   };
+  const tourList = tournaments || window.globalTournaments || [];
   let html = "";
-  // Чемпион (если финал сыгран)
-  const finals = playoffMatches.filter(m => m.stage === "final" && m.status === "finished");
-  if (finals.length) {
-    const f = finals.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))[0];
+  // Чемпионы по каждому турниру (финал сыгран)
+  const finals = playoffMatches.filter(m => m.stage === "final" && m.status === "finished")
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  // один баннер на tournamentId (или «общий» если нет id)
+  const seenTour = new Set();
+  finals.forEach(f => {
+    const key = f.tournamentId || "__none__";
+    if (seenTour.has(key)) return;
+    seenTour.add(key);
     const hs = Number(f.homeScore) || 0;
     const as = Number(f.awayScore) || 0;
     const home = teams.find(t => t.id === f.homeId);
@@ -379,15 +392,25 @@ function renderPlayoffs(matches, teams) {
     let champ = null;
     if (hs > as) champ = home;
     else if (as > hs) champ = away;
-    if (champ) {
-      html += `<div class="final-champion-banner">
-        <div class="final-champion-label">Чемпион</div>
-        <img src="${teamLogoUrl(champ)}" alt="" onerror="this.src='https://via.placeholder.com/64?text=FC'">
-        <div class="final-champion-name">${champ.name || "—"}</div>
-        <div class="final-champion-score">${hs} : ${as}</div>
-      </div>`;
+    // пенальти
+    if (!champ && f.homePenalties != null && f.awayPenalties != null) {
+      const hp = Number(f.homePenalties), ap = Number(f.awayPenalties);
+      if (hp > ap) champ = home;
+      else if (ap > hp) champ = away;
     }
-  }
+    if (!champ) return;
+    const tName = tournamentNameById(f.tournamentId, tourList);
+    const tourLine = tName
+      ? `<div class="final-champion-tournament">🏆 ${tName}</div>`
+      : `<div class="final-champion-tournament final-champion-tournament-warn">Турнир не указан в матче финала</div>`;
+    html += `<div class="final-champion-banner">
+      <div class="final-champion-label">Чемпион</div>
+      ${tourLine}
+      <img src="${teamLogoUrl(champ)}" alt="" onerror="this.src='https://via.placeholder.com/64?text=FC'">
+      <div class="final-champion-name">${champ.name || "—"}</div>
+      <div class="final-champion-score">${hs} : ${as}</div>
+    </div>`;
+  });
 
   order.forEach(stage => {
     const list = playoffMatches.filter(m => m.stage === stage)
@@ -405,7 +428,9 @@ function renderPlayoffs(matches, teams) {
       const score = isFinished
         ? `${m.homeScore ?? 0}:${m.awayScore ?? 0}`
         : (live ? "LIVE" : "—");
+      const mTour = tournamentNameById(m.tournamentId, tourList);
       html += `<div class="playoff-match-card${isFinal ? " playoff-match-final" : ""}" data-mid="${m.id}">
+        ${mTour ? `<div class="playoff-match-tour">${mTour}</div>` : ""}
         <div class="po-team"><img src="${teamLogoUrl(home)}" alt="" onerror="this.src='https://via.placeholder.com/36?text=FC'"><span>${home?.name || "TBD"}</span></div>
         <div class="po-score">${score}</div>
         <div class="po-team"><img src="${teamLogoUrl(away)}" alt="" onerror="this.src='https://via.placeholder.com/36?text=FC'"><span>${away?.name || "TBD"}</span></div>

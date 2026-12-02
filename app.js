@@ -113,7 +113,8 @@ async function loadAllData() {
 
     renderMatches(matches, teams);
     if (typeof renderUpcomingHero === "function") renderUpcomingHero(matches, teams, settings);
-    if (typeof renderPlayoffs === "function") renderPlayoffs(matches, teams);
+    window.globalTournaments = window.globalTournaments || [];
+    if (typeof renderPlayoffs === "function") renderPlayoffs(matches, teams, window.globalTournaments);
     renderStats(players);
     renderTeams(teams);
     renderNews(news);
@@ -133,7 +134,9 @@ async function loadAllData() {
     } catch(e) {}
 
     renderTeamOfTheRound(totw, players);
+    window.globalTournaments = tournaments;
     renderTournaments(tournaments);
+    if (typeof renderPlayoffs === "function") renderPlayoffs(matches, teams, tournaments);
     if (typeof renderStandingsByTournaments === "function") {
       renderStandingsByTournaments(matches, teams, tournaments);
     } else {

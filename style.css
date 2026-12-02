@@ -1513,3 +1513,22 @@ footer .footer-links a:hover { text-decoration:underline; }
   background-size: 200% 200% !important;
   animation: aflLiveBg 14s ease infinite;
 }
+
+.final-champion-tournament {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.95;
+  margin: 4px 0 10px;
+  letter-spacing: 0.02em;
+}
+.final-champion-tournament-warn {
+  opacity: 0.75;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.playoff-match-tour {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  margin-bottom: 6px;
+  text-align: center;
+}
