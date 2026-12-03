@@ -27,8 +27,7 @@ body.has-bg-emblem{background-image:var(--site-emblem);background-size:260px;bac
 nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 nav a{color:var(--text-muted);text-decoration:none;padding:7px 10px;border-radius:8px;font-weight:500;font-size:.85rem;transition:.2s}
 nav a:hover,nav a.active{background:var(--primary-soft);color:var(--primary)}
-.btn-admin{background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;margin-left:6px}
-.btn-admin:hover{background:var(--accent-hover)}
+/* legacy .btn-admin kept minimal */
 .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;z-index:1001}
 .burger span{width:24px;height:2.5px;background:var(--primary);border-radius:2px;transition:.3s}
 .burger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
@@ -209,7 +208,7 @@ footer{background:var(--primary);text-align:center;padding:28px 0;color:rgba(255
 nav{display:none;position:fixed;top:64px;left:0;right:0;bottom:0;background:#fff;flex-direction:column;padding:16px;z-index:999}
 nav.open{display:flex}
 nav a{width:100%;text-align:center;padding:14px;color:var(--text)}
-.btn-admin{width:100%;margin-top:12px;padding:14px}
+
 .burger{display:flex}
 .stats-grid{grid-template-columns:1fr}
 .admin-layout{flex-direction:column}
@@ -1533,30 +1532,7 @@ footer .footer-links a:hover { text-decoration:underline; }
   text-align: center;
 }
 
-/* admin button */
-.btn-admin, .btn-admin-mobile { display: none; }
-body.is-admin .btn-admin,
-body.is-admin #adminBtn,
-#adminBtn.is-visible,
-.btn-admin.is-visible {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  background: #e11d48 !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 10px !important;
-  padding: 8px 14px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-}
-body.is-admin .btn-admin-mobile,
-body.is-admin #adminBtnMobile,
-#adminBtnMobile.is-visible {
-  display: inline-flex !important;
-  background: #e11d48 !important;
-  color: #fff !important;
-}
+
 
 /* Выбор турнира в секции таблиц */
 .tf-select {
@@ -1617,38 +1593,50 @@ body.is-admin #adminBtnMobile,
 .player-teams-history ul { margin: 0; padding-left: 18px; }
 .player-stat-extra { margin-top: 12px; font-size: .9rem; color: #475569; }
 
-#adminBtn.btn-admin, .btn-admin.is-visible, body.is-admin #adminBtn {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  background: #e11d48 !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 10px !important;
-  padding: 8px 12px !important;
-  font-weight: 700 !important;
-  font-size: 0.85rem !important;
-  cursor: pointer !important;
-}
+
 #userLoggedBar #adminBtn[style*="display: none"] {
   /* JS controls visibility */
 }
 
-/* Отдельная кнопка админ — всегда видна */
+
+
+
+/* ===== Кнопка Админ (чистый дизайн) ===== */
 a.btn-admin-link,
 #adminBtn.btn-admin-link {
   display: inline-flex !important;
   align-items: center;
-  gap: 6px;
-  background: #e11d48 !important;
-  color: #fff !important;
-  text-decoration: none !important;
-  border: none;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  margin: 0;
   border-radius: 10px;
-  padding: 8px 14px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #334155 !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none !important;
   white-space: nowrap;
+  box-shadow: none;
+  transition: background .15s, border-color .15s, color .15s;
 }
-a.btn-admin-link:hover { filter: brightness(1.08); color: #fff !important; }
+a.btn-admin-link:hover,
+#adminBtn.btn-admin-link:hover {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #fff !important;
+  filter: none;
+}
+a.btn-admin-link:active {
+  transform: translateY(1px);
+}
+@media (max-width: 768px) {
+  a.btn-admin-link,
+  #adminBtn.btn-admin-link {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 0.75rem;
+  }
+}
