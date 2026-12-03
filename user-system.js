@@ -68,31 +68,36 @@ let globalMatchesForBets = [];
 let globalTeamsForBets = [];
 
 
-function setAdminEntryVisible(user) {
-  const u = user || (typeof auth !== "undefined" ? auth.currentUser : null);
-  let ok = false;
+function isLikelyAdmin(user) {
+  if (!user) return false;
   try {
-    ok = !!(u && typeof isAdminUser === "function" && isAdminUser(u));
-  } catch (e) { ok = false; }
-  if (!ok && u && u.email) {
-    const em = String(u.email).toLowerCase();
-    ok = em.indexOf("afl-liga") >= 0 || em.indexOf("admin@afl") >= 0;
-  }
-  document.body.classList.toggle("is-admin", ok);
-  const btn = document.getElementById("adminBtn");
-  const btnM = document.getElementById("adminBtnMobile");
-  if (btn) {
-    btn.style.display = ok ? "inline-flex" : "none";
-    btn.classList.toggle("is-visible", ok);
-    if (!btn.onclick) btn.onclick = function () { window.location.href = "admin.html"; };
-  }
-  if (btnM) {
-    btnM.style.display = ok ? "inline-flex" : "none";
-    if (!btnM.onclick) btnM.onclick = function () { window.location.href = "admin.html"; };
-  }
+    if (typeof isAdminUser === "function" && isAdminUser(user)) return true;
+  } catch (e) {}
+  const email = String(user.email || (userProfile && userProfile.email) || "").toLowerCase();
+  const name = String(
+    (userProfile && (userProfile.displayName || userProfile.name)) ||
+    user.displayName ||
+    (email ? email.split("@")[0] : "") ||
+    ""
+  ).toLowerCase();
+  if (email.indexOf("afl-liga") >= 0) return true;
+  if (email.indexOf("admin@afl") >= 0) return true;
+  if (name === "afl-liga" || name.indexOf("afl-liga") >= 0) return true;
+  return false;
 }
 
+function setAdminEntryVisible(user) {
+  /* Кнопка Админ всегда на сайте — не скрываем */
+  const btn = document.getElementById("adminBtn");
+  if (btn) {
+    btn.style.display = "inline-flex";
+    btn.style.visibility = "visible";
+  }
+}
 window.setAdminEntryVisible = setAdminEntryVisible;
+
+window.isLikelyAdmin = isLikelyAdmin;
+
 
 function initUserSystem() {
   auth.onAuthStateChanged(async (user) => {
@@ -180,6 +185,8 @@ function updateUserUI() {
   renderBetMatches();
   renderShop();
   renderMyBets();
+  try { setAdminEntryVisible(currentUser || (auth && auth.currentUser)); } catch (e) {}
+
 }
 
 function openAuthModal(mode) {

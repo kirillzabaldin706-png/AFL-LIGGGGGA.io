@@ -44,6 +44,7 @@
       <a href="#shop">Магазин</a>
     </nav>
     <div class="header-right">
+      <a href="admin.html" id="adminBtn" class="btn-admin-link">⚙ Админ</a>
       <div class="site-search-wrap">
         <input type="search" id="siteSearch" placeholder="Поиск игрока или команды..." autocomplete="off">
         <div id="search-results" class="search-results"></div>
@@ -53,7 +54,6 @@
         <button type="button" id="userRegisterBtn" class="btn-user btn-user-primary">Регистрация</button>
       </div>
       <div id="userLoggedBar" class="user-bar" style="display:none">
-        <button type="button" id="adminBtn" class="btn-admin" style="display:none" title="Админ-панель">⚙ Админка</button>
         <span class="user-stars" title="Звёзды">⭐ <strong id="userStars">0</strong></span>
         <span class="user-name" id="userName">Игрок</span>
         <button type="button" id="userLogoutBtn" class="btn-user">Выйти</button>
@@ -61,18 +61,7 @@
     </div>
     <div class="burger" aria-label="Меню"><span></span><span></span><span></span></div>
   </div>
-  <button type="button" id="adminBtnMobile" class="btn-admin-mobile" style="display:none" title="Админ-панель">⚙ Админ</button>
 </header>
-  <div id="tournamentFilterBar" class="tournament-filter-bar">
-    <div class="container tournament-filter-inner">
-      <span class="tf-label">Сезон / турнир</span>
-      <select id="tournamentFilterSelect" class="tf-select" aria-label="Выбор турнира">
-        <option value="">Все турниры</option>
-      </select>
-    </div>
-  </div>
-
-
 <main>
   <section id="home" class="hero">
     <div class="container">
@@ -98,7 +87,12 @@
 
   <section id="standings" class="section">
     <div class="container">
-      <h2 class="section-title">Турнирные таблицы</h2>
+      <div class="section-title-row" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px">
+        <h2 class="section-title" style="margin:0">Турнирные таблицы</h2>
+        <select id="tournamentFilterSelect" class="tf-select" aria-label="Турнир" style="min-width:180px;padding:8px 14px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc">
+          <option value="">Все турниры</option>
+        </select>
+      </div>
       <div id="standings-root">
         <div class="table-wrapper">
           <div id="standings-by-tournament"></div>
