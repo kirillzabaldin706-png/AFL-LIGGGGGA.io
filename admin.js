@@ -46,6 +46,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   auth.onAuthStateChanged(async user => {
+  if (user && typeof isAdminUser === "function" && isAdminUser(user) && window.__aflShowAssistant) {
+    window.__aflShowAssistant();
+  }
     currentUser = user;
     if (user) {
       if (!checkIsAdmin(user)) {
@@ -1464,12 +1467,16 @@ async function saveSettingsExtras(base) {
   });
 })();
 
-// Show assistant only after admin ready
+// Помощник: только после входа админа, когда FAB уже в DOM
 (function gateAssistant() {
   function show() {
     document.body.classList.add("admin-ready");
     const fab = document.getElementById("aflBotFab");
-    if (fab) fab.style.display = "flex";
+    if (fab) {
+      fab.style.display = "flex";
+      fab.style.visibility = "visible";
+      fab.style.opacity = "1";
+    }
   }
   function hide() {
     document.body.classList.remove("admin-ready");
@@ -1478,13 +1485,24 @@ async function saveSettingsExtras(base) {
     if (fab) fab.style.display = "none";
     if (panel) panel.hidden = true;
   }
-  hide();
-  if (typeof auth !== "undefined") {
-    auth.onAuthStateChanged(user => {
+  function sync(user) {
+    try {
       if (user && typeof isAdminUser === "function" && isAdminUser(user)) show();
+      else if (user && user.email && /afl-liga@mail\.ru/i.test(user.email)) show();
       else hide();
-    });
+    } catch (e) { console.warn("assistant gate", e); }
   }
+  function bind() {
+    if (typeof auth === "undefined") return;
+    auth.onAuthStateChanged(sync);
+    if (auth.currentUser) sync(auth.currentUser);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+  // ещё раз чуть позже — на случай позднего auth
+  setTimeout(function () {
+    if (typeof auth !== "undefined" && auth.currentUser) sync(auth.currentUser);
+  }, 1500);
   window.__aflShowAssistant = show;
   window.__aflHideAssistant = hide;
 })();

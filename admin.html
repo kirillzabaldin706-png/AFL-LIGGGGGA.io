@@ -19,10 +19,10 @@
 .color-palette .swatch.active{outline:2px solid #3b82f6;outline-offset:2px}
 .group-editor-card{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc}
 .group-editor-card input[type=text]{margin-bottom:8px}
-#aflBotFab,#aflBotPanel{display:none !important}
+#aflBotFab{display:none;position:fixed;right:20px;bottom:20px;z-index:99999}
 body.admin-ready #aflBotFab{display:flex !important}
-body.admin-ready #aflBotPanel[hidden]{display:none !important}
-body.admin-ready #aflBotPanel:not([hidden]){display:flex !important}
+#aflBotPanel[hidden]{display:none !important}
+body.admin-ready #aflBotPanel:not([hidden]){display:flex !important;position:fixed;right:20px;bottom:90px;z-index:99999}
 </style>
 </head>
 <body class="admin-body">
@@ -621,11 +621,6 @@ body.admin-ready #aflBotPanel:not([hidden]){display:flex !important}
 </main>
 </div>
 
-<script src="js/firebase-config.js"></script>
-  <script src="js/security.js"></script>
-<script src="js/admin.js"></script>
-<script src="js/admin-assistant.js"></script>
-
 <!-- Плавающий помощник -->
 <div id="aflBotRoot" class="afl-bot-root" aria-live="polite">
   <div id="aflBotPanel" class="afl-bot-panel" hidden>
@@ -637,7 +632,7 @@ body.admin-ready #aflBotPanel:not([hidden]){display:flex !important}
       </div>
       <button type="button" class="afl-bot-close" id="aflBotClose" aria-label="Закрыть">×</button>
     </div>
-    <div class="afl-bot-suggestions" id="aflBotSuggestions"></div>
+    <div class="afl-bot-suggestions" id="assistantSuggestions"></div>
     <div id="assistantChat" class="afl-bot-chat"></div>
     <div class="afl-bot-upload">
       <label class="afl-bot-file">📷<input type="file" id="assistantPhotoFile" accept="image/*" hidden></label>
@@ -653,6 +648,12 @@ body.admin-ready #aflBotPanel:not([hidden]){display:flex !important}
     <span class="afl-bot-fab-pulse"></span>
   </button>
 </div>
+
+<script src="js/firebase-config.js"></script>
+  <script src="js/security.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/admin-assistant.js"></script>
+
 
 </body>
 </html>
