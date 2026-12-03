@@ -49,7 +49,7 @@
         <div id="search-results" class="search-results"></div>
       </div>
       <div id="userGuestBar" class="user-bar">
-        <button type="button" id="adminBtn" class="btn-admin" style="display:none" title="Только для администратора">⚙ Админ-панель</button>
+        <button type="button" id="adminBtn" class="btn-admin" style="display:none;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;align-items:center;gap:6px" title="Админ-панель">⚙ Админ-панель</button>
         <button type="button" id="userLoginBtn" class="btn-user">Вход</button>
         <button type="button" id="userRegisterBtn" class="btn-user btn-user-primary">Регистрация</button>
       </div>
@@ -63,6 +63,16 @@
   </div>
   <button type="button" id="adminBtnMobile" class="btn-admin-mobile" style="display:none" title="Админ-панель">⚙ Админ</button>
 </header>
+  <div id="tournamentFilterBar" class="tournament-filter-bar">
+    <div class="container tournament-filter-inner">
+      <label for="tournamentFilterSelect">Турнир:</label>
+      <select id="tournamentFilterSelect">
+        <option value="">Все турниры</option>
+      </select>
+      <span id="tournamentFilterHint" class="tournament-filter-hint">Матчи, плей-офф и статистика по выбранному турниру</span>
+    </div>
+  </div>
+
 
 <main>
   <section id="home" class="hero">
@@ -337,6 +347,7 @@
 <script src="js/matches.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/user-system.js"></script>
+<script src="js/tournament-filter.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>
 

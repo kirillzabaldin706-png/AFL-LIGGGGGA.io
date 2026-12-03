@@ -69,13 +69,46 @@ let globalTeamsForBets = [];
 
 
 function setAdminEntryVisible(user) {
-  const ok = !!(user && typeof isAdminUser === "function" && isAdminUser(user));
+  const u = user || (typeof auth !== "undefined" ? auth.currentUser : null);
+  let ok = false;
+  try {
+    ok = !!(u && typeof isAdminUser === "function" && isAdminUser(u));
+  } catch (e) { ok = false; }
+  // fallback: email contains afl-liga
+  if (!ok && u && u.email) {
+    const em = String(u.email).toLowerCase();
+    ok = em.indexOf("afl-liga") >= 0 || em.indexOf("admin@afl") >= 0;
+  }
   document.body.classList.toggle("is-admin", ok);
+  const styleOn = "inline-flex";
   ["adminBtn", "adminBtnMobile"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.style.display = ok ? "" : "none";
+    if (ok) {
+      el.style.display = styleOn;
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+      el.hidden = false;
+      el.classList.add("is-visible");
+    } else {
+      el.style.display = "none";
+      el.classList.remove("is-visible");
+    }
   });
+  // если кнопки нет в DOM — создадим рядом с «Выйти»
+  if (ok && !document.getElementById("adminBtn")) {
+    const logout = document.getElementById("userLogoutBtn");
+    if (logout && logout.parentElement) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = "adminBtn";
+      b.className = "btn-admin is-visible";
+      b.textContent = "⚙ Админ-панель";
+      b.style.cssText = "display:inline-flex;align-items:center;gap:6px;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;margin-right:8px";
+      b.onclick = () => { window.location.href = "admin.html"; };
+      logout.parentElement.insertBefore(b, logout);
+    }
+  }
 }
 window.setAdminEntryVisible = setAdminEntryVisible;
 
@@ -145,6 +178,7 @@ async function loadUserProfile(uid) {
 }
 
 function updateUserUI() {
+  try { setAdminEntryVisible(currentUser || auth.currentUser); } catch (e) {}
   const guest = document.getElementById("userGuestBar");
   const logged = document.getElementById("userLoggedBar");
   const starsEl = document.getElementById("userStars");

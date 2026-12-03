@@ -1533,7 +1533,103 @@ footer .footer-links a:hover { text-decoration:underline; }
   text-align: center;
 }
 
-/* admin button: по умолчанию скрыта, показывается JS только админу */
+/* admin button */
 .btn-admin, .btn-admin-mobile { display: none; }
-body.is-admin .btn-admin, body.is-admin #adminBtn { display: inline-flex !important; align-items: center; }
-body.is-admin .btn-admin-mobile, body.is-admin #adminBtnMobile { display: inline-flex !important; }
+body.is-admin .btn-admin,
+body.is-admin #adminBtn,
+#adminBtn.is-visible,
+.btn-admin.is-visible {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  background: #e11d48 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+body.is-admin .btn-admin-mobile,
+body.is-admin #adminBtnMobile,
+#adminBtnMobile.is-visible {
+  display: inline-flex !important;
+  background: #e11d48 !important;
+  color: #fff !important;
+}
+
+/* Фильтр турнира */
+.tournament-filter-bar {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 10px 0;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.tournament-filter-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.tournament-filter-inner label { font-weight: 600; font-size: .9rem; opacity: .9; }
+.tournament-filter-inner select {
+  min-width: 200px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: .95rem;
+}
+.tournament-filter-hint { font-size: .8rem; opacity: .65; }
+@media (max-width: 640px) {
+  .tournament-filter-hint { display: none; }
+  .tournament-filter-inner select { flex: 1; min-width: 0; }
+}
+
+/* Крупная статистика игрока */
+.player-card-full { gap: 20px; }
+.modal-stats-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.modal-stat-box {
+  background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+  border-radius: 14px;
+  padding: 16px 10px;
+  text-align: center;
+}
+.modal-stat-box .val {
+  font-size: 1.75rem !important;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+}
+.modal-stat-box .lbl {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  opacity: .65;
+  margin-top: 4px;
+}
+.player-teams-history {
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  font-size: .9rem;
+}
+.player-teams-history h4 {
+  margin: 0 0 8px;
+  font-size: .8rem;
+  text-transform: uppercase;
+  opacity: .65;
+}
+.player-teams-history ul { margin: 0; padding-left: 18px; }
+.player-stat-extra { margin-top: 12px; font-size: .9rem; color: #475569; }

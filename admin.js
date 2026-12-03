@@ -416,6 +416,9 @@ function setupPlayerForm() {
     const name = document.getElementById("playerName").value.trim();
     const teamId = document.getElementById("playerTeam").value;
     const goals = Number(document.getElementById("playerGoals").value) || 0;
+    const gamesPlayed = Number(document.getElementById("playerGames")?.value) || 0;
+    const teamHistoryRaw = (document.getElementById("playerTeamHistory")?.value || "").trim();
+    const teamHistory = teamHistoryRaw ? teamHistoryRaw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean) : [];
     const assists = Number(document.getElementById("playerAssists").value) || 0;
     const birthYear = Number(document.getElementById("playerBirthYear").value) || null;
     const position = document.getElementById("playerPosition").value.trim();
@@ -431,7 +434,7 @@ function setupPlayerForm() {
       photo = await uploadToImgbb(file) || photo;
     }
 
-    const data = { name, teamId, goals, assists, birthYear, position, number, consent, photo: photo || "" };
+    const data = { name, teamId, goals, assists, gamesPlayed, teamHistory, birthYear, position, number, consent, photo: photo || "" };
 
     try {
       if (id) { await db.ref("players/" + id).update(data); showToast("Игрок обновлён"); }
@@ -470,6 +473,11 @@ function editPlayer(id) {
   document.getElementById("playerName").value = p.name;
   document.getElementById("playerTeam").value = p.teamId || "";
   document.getElementById("playerGoals").value = p.goals || 0;
+  if (document.getElementById("playerGames")) document.getElementById("playerGames").value = p.gamesPlayed || 0;
+  if (document.getElementById("playerTeamHistory")) {
+    const th = p.teamHistory;
+    document.getElementById("playerTeamHistory").value = Array.isArray(th) ? th.join("\n") : (th || "");
+  }
   document.getElementById("playerAssists").value = p.assists || 0;
   document.getElementById("playerBirthYear").value = p.birthYear || "";
   document.getElementById("playerPosition").value = p.position || "";

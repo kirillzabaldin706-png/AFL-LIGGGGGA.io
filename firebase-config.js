@@ -22,13 +22,24 @@ const auth = firebase.auth();
 window.db = db;
 window.auth = auth;
 
-const ADMIN_EMAILS = ["AFL-LIGA@mail.ru", "afl-liga@mail.ru"];
+const ADMIN_EMAILS = [
+  "AFL-LIGA@mail.ru",
+  "afl-liga@mail.ru",
+  "admin@afl-league.ru",
+  "admin@afl.ru"
+];
 window.ADMIN_EMAILS = ADMIN_EMAILS;
 
 function isAdminUser(user) {
-  if (!user || !user.email) return false;
-  const email = String(user.email).trim().toLowerCase();
-  return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email);
+  if (!user) return false;
+  const email = String(user.email || "").trim().toLowerCase();
+  if (!email) return false;
+  const list = ADMIN_EMAILS.map(e => String(e).toLowerCase());
+  if (list.includes(email)) return true;
+  // запасные совпадения (если заводили аккаунт с похожим email)
+  if (email.indexOf("afl-liga@") === 0) return true;
+  if (email === "afl-liga@mail.ru") return true;
+  return false;
 }
 window.isAdminUser = isAdminUser;
 

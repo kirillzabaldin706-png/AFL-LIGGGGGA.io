@@ -1,6 +1,7 @@
 function renderStats(players) {
   const scorersEl = document.getElementById("scorers-list");
   const assistsEl = document.getElementById("assists-list");
+  const gamesEl = document.getElementById("games-list");
   if (!scorersEl || !assistsEl) return;
 
   const scorers = [...players]
@@ -40,8 +41,19 @@ function renderStats(players) {
     ? assists.map((p, i) => makeItem(p, i, p.assists || 0)).join("")
     : "<li style='opacity:0.5;cursor:default'>Нет данных</li>";
 
+  if (gamesEl) {
+    const withGames = [...players].map(p => {
+      const g = p.gamesPlayedCalc != null ? p.gamesPlayedCalc
+        : (typeof countPlayerGames === "function" ? countPlayerGames(p, (window.siteData && window.siteData.matches) || [], window.activeTournamentId || "") : (Number(p.gamesPlayed) || 0));
+      return Object.assign({}, p, { _games: g });
+    }).filter(p => p._games > 0).sort((a, b) => b._games - a._games).slice(0, 10);
+    gamesEl.innerHTML = withGames.length
+      ? withGames.map((p, i) => makeItem(p, i, p._games)).join("")
+      : "<li style='opacity:0.5;cursor:default'>Нет данных</li>";
+  }
+
   // Клик по игроку → модалка
-  document.querySelectorAll("#scorers-list li[data-player-id], #assists-list li[data-player-id]").forEach(li => {
+  document.querySelectorAll("#scorers-list li[data-player-id], #assists-list li[data-player-id], #games-list li[data-player-id]").forEach(li => {
     li.addEventListener("click", () => {
       const id = li.dataset.playerId;
       const player = players.find(p => p.id === id);

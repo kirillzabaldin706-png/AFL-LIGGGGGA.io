@@ -256,11 +256,21 @@ function openPlayerModal(player) {
   const age = player.birthYear ? (new Date().getFullYear() - Number(player.birthYear)) : "—";
   const goals = player.goals != null ? player.goals : 0;
   const assists = player.assists != null ? player.assists : 0;
+  const ga = Number(goals) + Number(assists);
+  const matchesAll = (window.siteData && window.siteData.matches) || [];
+  const tid = window.activeTournamentId || "";
+  const games = typeof countPlayerGames === "function"
+    ? countPlayerGames(player, matchesAll, tid)
+    : (Number(player.gamesPlayed) || 0);
+  const teamsList = (window.siteData && window.siteData.teams) || window.globalTeams || [];
+  const history = typeof parseTeamHistory === "function" ? parseTeamHistory(player, teamsList) : [];
   const number = player.number != null && player.number !== "" ? player.number : "—";
   const pos = player.position || "—";
-  const team = player.teamName || "Без команды";
+  const team = player.teamName || (teamsList.find(t => t.id === player.teamId) || {}).name || "Без команды";
   const birth = player.birthYear || "—";
   const consent = !!player.consent;
+  const avgG = games > 0 ? (goals / games).toFixed(2) : "—";
+  const avgA = games > 0 ? (assists / games).toFixed(2) : "—";
 
   overlay.querySelector(".modal-body").innerHTML = `
     <div class="player-card-full">
@@ -281,9 +291,16 @@ function openPlayerModal(player) {
     </div>
 
     <div class="modal-stats-row">
+      <div class="modal-stat-box"><div class="val">${games}</div><div class="lbl">Матчи</div></div>
       <div class="modal-stat-box"><div class="val">${goals}</div><div class="lbl">Голы</div></div>
       <div class="modal-stat-box"><div class="val">${assists}</div><div class="lbl">Передачи</div></div>
+      <div class="modal-stat-box"><div class="val">${ga}</div><div class="lbl">Г+П</div></div>
       <div class="modal-stat-box"><div class="val">#${number}</div><div class="lbl">Номер</div></div>
+    </div>
+    <p class="player-stat-extra">В среднем за матч: <strong>${avgG}</strong> гола · <strong>${avgA}</strong> передачи${tid ? " <span style=\"opacity:.7\">(в выбранном турнире)</span>" : ""}</p>
+    <div class="player-teams-history">
+      <h4>Заявки в командах</h4>
+      ${history.length ? "<ul>" + history.map(h => "<li>" + h.name + (h.current ? " <strong>(сейчас)</strong>" : "") + "</li>").join("") + "</ul>" : "<p style='margin:0;opacity:.7'>Только текущая: " + team + "</p>"}
     </div>
 
     <ul class="modal-detail-list">

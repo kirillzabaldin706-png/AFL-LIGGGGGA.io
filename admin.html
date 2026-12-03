@@ -244,6 +244,11 @@ body.admin-ready #aflBotPanel:not([hidden]){
           </div>
           <div class="form-row">
             <div class="form-group"><label>Голы</label><input type="number" id="playerGoals" min="0" value="0"></div>
+            <div class="form-group"><label>Сыграно матчей</label><input type="number" id="playerGames" min="0" value="0" placeholder="0"></div>
+            <div class="form-group" style="grid-column:1/-1"><label>Другие команды (заявки), с новой строки</label>
+              <textarea id="playerTeamHistory" rows="2" placeholder="Название или id прошлых команд"></textarea>
+              <small style="opacity:.7">Текущая команда выбирается отдельно. Здесь — где ещё был заявлен.</small>
+            </div>
             <div class="form-group"><label>Передачи</label><input type="number" id="playerAssists" min="0" value="0"></div>
           </div>
           <div class="form-row">
