@@ -1532,3 +1532,8 @@ footer .footer-links a:hover { text-decoration:underline; }
   margin-bottom: 6px;
   text-align: center;
 }
+
+/* admin button: по умолчанию скрыта, показывается JS только админу */
+.btn-admin, .btn-admin-mobile { display: none; }
+body.is-admin .btn-admin, body.is-admin #adminBtn { display: inline-flex !important; align-items: center; }
+body.is-admin .btn-admin-mobile, body.is-admin #adminBtnMobile { display: inline-flex !important; }

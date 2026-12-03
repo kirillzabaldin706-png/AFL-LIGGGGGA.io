@@ -475,6 +475,7 @@
     });
   }
 
+  window.openAflBot = openBot;
   function openBot() {
     const panel = document.getElementById("aflBotPanel");
     if (!panel) return;
@@ -536,4 +537,10 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+  window.openAflBot = function () {
+    const fab = document.getElementById("aflBotFab");
+    if (fab) { fab.classList.add("is-visible"); fab.style.display = "flex"; }
+    document.body.classList.add("admin-ready");
+    try { openBot(); } catch (e) { console.warn(e); }
+  };
 })();

@@ -67,17 +67,32 @@ let globalBets = [];
 let globalMatchesForBets = [];
 let globalTeamsForBets = [];
 
+
+function setAdminEntryVisible(user) {
+  const ok = !!(user && typeof isAdminUser === "function" && isAdminUser(user));
+  document.body.classList.toggle("is-admin", ok);
+  ["adminBtn", "adminBtnMobile"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = ok ? "" : "none";
+  });
+}
+window.setAdminEntryVisible = setAdminEntryVisible;
+
 function initUserSystem() {
   auth.onAuthStateChanged(async (user) => {
     currentUser = user;
+    setAdminEntryVisible(user);
     if (user) {
       await ensureUserProfile(user);
       await loadUserProfile(user.uid);
       updateUserUI();
       settleOpenBets(); // попытка рассчитать открытые ставки
+      setAdminEntryVisible(user);
     } else {
       userProfile = null;
       updateUserUI();
+      setAdminEntryVisible(null);
     }
   });
 
@@ -212,6 +227,10 @@ async function handleAuthSubmit(e) {
       await auth.signInWithEmailAndPassword(email, password);
       if (typeof recordLoginAttempt === "function") recordLoginAttempt(true);
       showToast("Вход выполнен");
+      if (typeof isAdminUser === "function" && isAdminUser(auth.currentUser)) {
+        setAdminEntryVisible(auth.currentUser);
+        showToast("Вы вошли как администратор — доступна Админ-панель");
+      }
     }
     document.getElementById("authModal")?.classList.remove("active");
     document.body.style.overflow = "";

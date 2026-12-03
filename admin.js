@@ -119,10 +119,21 @@ document.addEventListener("DOMContentLoaded", () => {
 function showLogin() {
   document.getElementById("loginScreen").style.display = "block";
   document.getElementById("adminLayout").style.display = "none";
+  document.body.classList.remove("admin-ready");
+  const fab = document.getElementById("aflBotFab");
+  if (fab) fab.style.display = "none";
+  const panel = document.getElementById("aflBotPanel");
+  if (panel) panel.hidden = true;
 }
 function showAdmin() {
   document.getElementById("loginScreen").style.display = "none";
   document.getElementById("adminLayout").style.display = "flex";
+  document.body.classList.add("admin-ready");
+  const fab = document.getElementById("aflBotFab");
+  if (fab) {
+    fab.style.cssText = "display:flex !important;visibility:visible !important;opacity:1 !important;position:fixed !important;right:20px !important;bottom:20px !important;z-index:2147483647 !important;width:64px;height:64px;border-radius:50%;border:none;background:linear-gradient(135deg,#e11d48,#0ea5e9);color:#fff;font-size:1.7rem;cursor:pointer;box-shadow:0 8px 28px rgba(225,29,72,.5);align-items:center;justify-content:center;";
+  }
+  if (typeof window.__aflShowAssistant === "function") window.__aflShowAssistant();
 }
 
 async function loadPath(path) {

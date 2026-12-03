@@ -18,10 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const goAdmin = () => { window.location.href = "admin.html"; };
-  document.getElementById("adminBtn")?.addEventListener("click", goAdmin);
-  document.getElementById("adminBtnMobile")?.addEventListener("click", goAdmin);
-
   // Закрытие модалок: закрывается только верхняя (игрок поверх команды)
   document.querySelectorAll(".modal-overlay").forEach(ov => {
     ov.addEventListener("click", e => {
@@ -39,6 +35,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   initScrollAnimations();
+  const goAdmin = () => { window.location.href = "admin.html"; };
+  document.getElementById("adminBtn")?.addEventListener("click", goAdmin);
+  document.getElementById("adminBtnMobile")?.addEventListener("click", goAdmin);
+
   loadAllData();
   setTimeout(initTableSorting, 500);
 });
@@ -699,3 +699,5 @@ try {
   }
   document.addEventListener("DOMContentLoaded", sync);
 })();
+
+
