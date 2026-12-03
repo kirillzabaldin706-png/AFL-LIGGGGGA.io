@@ -1601,33 +1601,36 @@ footer .footer-links a:hover { text-decoration:underline; }
 
 
 
-/* ===== Кнопка Админ (чистый дизайн) ===== */
+/* ===== Кнопка Админ — как «Регистрация», красная ===== */
 a.btn-admin-link,
+#adminBtn,
 #adminBtn.btn-admin-link {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   height: 36px;
-  padding: 0 14px;
-  margin: 0;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  color: #334155 !important;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  border: none !important;
+  background: var(--accent, #e63946) !important;
+  color: #fff !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
   letter-spacing: 0.02em;
   text-decoration: none !important;
   white-space: nowrap;
-  box-shadow: none;
-  transition: background .15s, border-color .15s, color .15s;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
 }
 a.btn-admin-link:hover,
+#adminBtn:hover,
 #adminBtn.btn-admin-link:hover {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: var(--accent-hover, #c1121f) !important;
   color: #fff !important;
   filter: none;
+  text-decoration: none !important;
 }
 a.btn-admin-link:active {
   transform: translateY(1px);
@@ -1636,7 +1639,7 @@ a.btn-admin-link:active {
   a.btn-admin-link,
   #adminBtn.btn-admin-link {
     height: 34px;
-    padding: 0 12px;
-    font-size: 0.75rem;
+    padding: 0 14px !important;
+    font-size: 0.8rem !important;
   }
 }
