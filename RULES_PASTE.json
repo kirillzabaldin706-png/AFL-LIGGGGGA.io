@@ -54,28 +54,22 @@
 
     "users": {
       ".read": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
-      ".write": false,
+      ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
         ".write": "auth != null && (auth.uid == $uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
         "stars": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru' || (!data.exists() && newData.val() <= 1000) || (data.exists() && newData.val() <= data.val()))"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999999999 && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru' || (!data.exists() && newData.val() <= 1000) || (data.exists() && newData.val() <= data.val()))"
         },
-        "bonusGiven": {
-          ".validate": "newData.isBoolean()"
-        },
-        "email": {
-          ".validate": "newData.isString() && newData.val().length <= 200"
-        },
-        "displayName": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)"
-        }
+        "bonusGiven": { ".validate": "newData.isBoolean()" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "displayName": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)" }
       }
     },
 
     "bets": {
       ".read": "auth != null",
-      ".write": false,
+      ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
       "$betId": {
         ".read": "auth != null && (data.child('userId').val() == auth.uid || auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')",
         ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru' || (!data.exists() && newData.child('userId').val() == auth.uid && newData.child('status').val() == 'open') || (data.exists() && data.child('userId').val() == auth.uid && newData.child('userId').val() == data.child('userId').val() && newData.child('amount').val() == data.child('amount').val() && newData.child('odds').val() == data.child('odds').val()))",

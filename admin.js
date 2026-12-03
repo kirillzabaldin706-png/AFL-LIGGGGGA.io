@@ -1295,20 +1295,34 @@ function renderAdminBets() {
 window.adminCancelBet = async function(betId) {
   if (!confirm("Отменить ставку и вернуть сумму игроку?")) return;
   try {
+    if (!auth.currentUser) return showToast("Нет сессии админа — войдите снова", true);
     const snap = await db.ref("bets/" + betId).once("value");
     const bet = snap.val();
     if (!bet || bet.status !== "open") return showToast("Ставка уже закрыта", true);
     const amount = Number(bet.amount) || 0;
-    const uref = db.ref("users/" + bet.userId);
-    const us = await uref.once("value");
-    const cur = Number(us.val()?.stars) || 0;
-    await uref.update({ stars: cur + amount });
-    await db.ref("bets/" + betId).update({ status: "cancelled", payout: amount, settledAt: new Date().toISOString() });
+    // Сначала статус ставки, потом возврат звёзд
+    await db.ref("bets/" + betId).update({
+      status: "cancelled",
+      payout: amount,
+      settledAt: new Date().toISOString()
+    });
+    if (bet.userId && amount > 0) {
+      const starRef = db.ref("users/" + bet.userId + "/stars");
+      const us = await starRef.once("value");
+      const cur = Number(us.val()) || 0;
+      await starRef.set(cur + amount);
+    }
     showToast("Ставка отменена, +" + amount + " ⭐ возвращено");
     await loadAdminBets();
     await loadAdminUsers();
   } catch (e) {
-    showToast(e.message || "Ошибка", true);
+    console.error("adminCancelBet", e);
+    const msg = (e && e.message) || String(e);
+    if (String(msg).indexOf("PERMISSION") >= 0) {
+      showToast("Нет прав в Rules. Publish правила и войди как afl-liga@mail.ru", true);
+    } else {
+      showToast(msg, true);
+    }
   }
 };
 
