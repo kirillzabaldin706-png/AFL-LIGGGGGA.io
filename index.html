@@ -49,11 +49,11 @@
         <div id="search-results" class="search-results"></div>
       </div>
       <div id="userGuestBar" class="user-bar">
-        <button type="button" id="adminBtn" class="btn-admin" style="display:none;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;align-items:center;gap:6px" title="Админ-панель">⚙ Админ-панель</button>
         <button type="button" id="userLoginBtn" class="btn-user">Вход</button>
         <button type="button" id="userRegisterBtn" class="btn-user btn-user-primary">Регистрация</button>
       </div>
       <div id="userLoggedBar" class="user-bar" style="display:none">
+        <button type="button" id="adminBtn" class="btn-admin" style="display:none" title="Админ-панель">⚙ Админка</button>
         <span class="user-stars" title="Звёзды">⭐ <strong id="userStars">0</strong></span>
         <span class="user-name" id="userName">Игрок</span>
         <button type="button" id="userLogoutBtn" class="btn-user">Выйти</button>
@@ -65,11 +65,10 @@
 </header>
   <div id="tournamentFilterBar" class="tournament-filter-bar">
     <div class="container tournament-filter-inner">
-      <label for="tournamentFilterSelect">Турнир:</label>
-      <select id="tournamentFilterSelect">
+      <span class="tf-label">Сезон / турнир</span>
+      <select id="tournamentFilterSelect" class="tf-select" aria-label="Выбор турнира">
         <option value="">Все турниры</option>
       </select>
-      <span id="tournamentFilterHint" class="tournament-filter-hint">Матчи, плей-офф и статистика по выбранному турниру</span>
     </div>
   </div>
 

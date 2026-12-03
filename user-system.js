@@ -74,42 +74,24 @@ function setAdminEntryVisible(user) {
   try {
     ok = !!(u && typeof isAdminUser === "function" && isAdminUser(u));
   } catch (e) { ok = false; }
-  // fallback: email contains afl-liga
   if (!ok && u && u.email) {
     const em = String(u.email).toLowerCase();
     ok = em.indexOf("afl-liga") >= 0 || em.indexOf("admin@afl") >= 0;
   }
   document.body.classList.toggle("is-admin", ok);
-  const styleOn = "inline-flex";
-  ["adminBtn", "adminBtnMobile"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (ok) {
-      el.style.display = styleOn;
-      el.style.visibility = "visible";
-      el.style.opacity = "1";
-      el.hidden = false;
-      el.classList.add("is-visible");
-    } else {
-      el.style.display = "none";
-      el.classList.remove("is-visible");
-    }
-  });
-  // если кнопки нет в DOM — создадим рядом с «Выйти»
-  if (ok && !document.getElementById("adminBtn")) {
-    const logout = document.getElementById("userLogoutBtn");
-    if (logout && logout.parentElement) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.id = "adminBtn";
-      b.className = "btn-admin is-visible";
-      b.textContent = "⚙ Админ-панель";
-      b.style.cssText = "display:inline-flex;align-items:center;gap:6px;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;margin-right:8px";
-      b.onclick = () => { window.location.href = "admin.html"; };
-      logout.parentElement.insertBefore(b, logout);
-    }
+  const btn = document.getElementById("adminBtn");
+  const btnM = document.getElementById("adminBtnMobile");
+  if (btn) {
+    btn.style.display = ok ? "inline-flex" : "none";
+    btn.classList.toggle("is-visible", ok);
+    if (!btn.onclick) btn.onclick = function () { window.location.href = "admin.html"; };
+  }
+  if (btnM) {
+    btnM.style.display = ok ? "inline-flex" : "none";
+    if (!btnM.onclick) btnM.onclick = function () { window.location.href = "admin.html"; };
   }
 }
+
 window.setAdminEntryVisible = setAdminEntryVisible;
 
 function initUserSystem() {
@@ -188,6 +170,7 @@ function updateUserUI() {
   if (currentUser && userProfile) {
     guest.style.display = "none";
     logged.style.display = "flex";
+    try { setAdminEntryVisible(currentUser); } catch (e) {}
     if (starsEl) starsEl.textContent = userProfile.stars ?? 0;
     if (nameEl) nameEl.textContent = userProfile.displayName || currentUser.email || "Игрок";
   } else {

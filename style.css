@@ -1558,37 +1558,46 @@ body.is-admin #adminBtnMobile,
   color: #fff !important;
 }
 
-/* Фильтр турнира */
+/* Фильтр турнира — аккуратно под шапкой */
 .tournament-filter-bar {
-  background: #0f172a;
-  color: #e2e8f0;
-  padding: 10px 0;
-  position: sticky;
-  top: 0;
-  z-index: 90;
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 0;
 }
 .tournament-filter-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 10px 14px;
 }
-.tournament-filter-inner label { font-weight: 600; font-size: .9rem; opacity: .9; }
+.tf-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tf-select,
 .tournament-filter-inner select {
-  min-width: 200px;
+  min-width: 220px;
   max-width: 100%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.15);
-  background: #1e293b;
-  color: #f8fafc;
-  font-size: .95rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
 }
-.tournament-filter-hint { font-size: .8rem; opacity: .65; }
+.tf-select:focus,
+.tournament-filter-inner select:focus {
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148,163,184,0.25);
+}
 @media (max-width: 640px) {
-  .tournament-filter-hint { display: none; }
-  .tournament-filter-inner select { flex: 1; min-width: 0; }
+  .tf-select, .tournament-filter-inner select { flex: 1; min-width: 0; }
 }
 
 /* Крупная статистика игрока */
@@ -1633,3 +1642,20 @@ body.is-admin #adminBtnMobile,
 }
 .player-teams-history ul { margin: 0; padding-left: 18px; }
 .player-stat-extra { margin-top: 12px; font-size: .9rem; color: #475569; }
+
+#adminBtn.btn-admin, .btn-admin.is-visible, body.is-admin #adminBtn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  background: #e11d48 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  cursor: pointer !important;
+}
+#userLoggedBar #adminBtn[style*="display: none"] {
+  /* JS controls visibility */
+}
