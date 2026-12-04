@@ -104,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupMatchForm();
   setupPlayerForm();
   setupNewsForm();
+  setupAchForm();
   setupAdForm();
   setupTournamentForm();
   setupTotwForm();
@@ -150,7 +151,7 @@ async function loadAdminData() {
   try {
     const [
       teamsVal, matchesVal, playersVal, newsVal, adsVal,
-      tournamentsVal, totwVal, staffVal, settingsVal
+      tournamentsVal, totwVal, staffVal, settingsVal, achVal
     ] = await Promise.all([
       loadPath("teams"),
       loadPath("matches"),
@@ -160,13 +161,15 @@ async function loadAdminData() {
       loadPath("tournaments"),
       loadPath("teamOfTheRound"),
       loadPath("staff"),
-      loadPath("settings")
+      loadPath("settings"),
+      loadPath("achievements")
     ]);
 
     cache.teams = Object.entries(teamsVal).map(([id, v]) => ({ id, ...v }));
     cache.matches = Object.entries(matchesVal).map(([id, v]) => ({ id, ...v }));
     cache.players = Object.entries(playersVal).map(([id, v]) => ({ id, ...v }));
     cache.news = Object.entries(newsVal).map(([id, v]) => ({ id, ...v }));
+    cache.achievements = Object.entries(achVal || {}).map(([id, v]) => ({ id, ...v }));
     cache.ads = Object.entries(adsVal).map(([id, v]) => ({ id, ...v }));
     cache.tournaments = Object.entries(tournamentsVal).map(([id, v]) => {
       const t = { id, ...v };
@@ -194,6 +197,8 @@ async function loadAdminData() {
     renderAdminMatches();
     renderAdminPlayers();
     renderAdminNews();
+    renderAdminAchievements();
+    fillAchSelects();
     renderAdminAds();
     renderAdminTournaments();
     renderAdminTotw();
@@ -1553,3 +1558,116 @@ function fillMatchGroups(tournamentId, selected) {
 document.getElementById("matchTournament")?.addEventListener("change", e => {
   fillMatchGroups(e.target.value, "");
 });
+
+
+// ===== ДОСТИЖЕНИЯ =====
+function fillAchSelects() {
+  const ps = document.getElementById("achPlayer");
+  const ts = document.getElementById("achTeam");
+  if (ps) {
+    const cur = ps.value;
+    ps.innerHTML = '<option value="">— выбрать —</option>' +
+      (cache.players || []).map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    if (cur) ps.value = cur;
+  }
+  if (ts) {
+    const cur = ts.value;
+    ts.innerHTML = '<option value="">— команда —</option>' +
+      (cache.teams || []).map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+    if (cur) ts.value = cur;
+  }
+}
+
+function setupAchForm() {
+  document.getElementById("achForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = document.getElementById("achId").value;
+    const text = document.getElementById("achText").value.trim();
+    const playerId = document.getElementById("achPlayer").value || null;
+    const teamId = document.getElementById("achTeam").value || null;
+    let playerName = document.getElementById("achPlayerName").value.trim();
+    const date = document.getElementById("achDate").value || new Date().toISOString().slice(0, 10);
+    const file = document.getElementById("achPhoto").files[0];
+    if (!text) return showToast("Введите текст", true);
+    let photo = document.getElementById("achPhotoUrl").value || "";
+    if (playerId) {
+      const pl = (cache.players || []).find(p => p.id === playerId);
+      if (pl) {
+        if (!playerName) playerName = pl.name;
+        if (!photo && pl.photo) photo = pl.photo;
+        if (!teamId && pl.teamId) {
+          /* keep optional */
+        }
+      }
+    }
+    if (file) {
+      showToast("Загрузка фото...");
+      photo = await uploadToImgbb(file) || photo;
+    }
+    const teamName = teamId ? ((cache.teams || []).find(t => t.id === teamId) || {}).name || "" : "";
+    const data = {
+      text,
+      playerId: playerId || null,
+      teamId: teamId || (playerId ? ((cache.players || []).find(p => p.id === playerId) || {}).teamId || null : null),
+      playerName: playerName || "",
+      teamName,
+      date,
+      photo: photo || "",
+      consent: true
+    };
+    if (!data.teamId && playerId) {
+      const pl = (cache.players || []).find(p => p.id === playerId);
+      if (pl && pl.teamId) data.teamId = pl.teamId;
+      if (pl && !data.teamName) {
+        data.teamName = ((cache.teams || []).find(t => t.id === pl.teamId) || {}).name || "";
+      }
+    }
+    try {
+      if (id) { await db.ref("achievements/" + id).update(data); showToast("Достижение обновлено"); }
+      else { await db.ref("achievements").push(data); showToast("Достижение добавлено"); }
+      resetAchForm();
+      await loadAdminData();
+    } catch (err) { showToast(err.message, true); }
+  });
+}
+
+function renderAdminAchievements() {
+  const tbody = document.querySelector("#adminAchTable tbody");
+  if (!tbody) return;
+  const list = (cache.achievements || []).slice().sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  tbody.innerHTML = list.map(a => {
+    const pl = (cache.players || []).find(p => p.id === a.playerId);
+    const photo = a.photo || (pl && pl.photo) || "https://via.placeholder.com/36";
+    return `<tr>
+      <td><img src="${photo}" style="border-radius:6px;width:36px;height:36px;object-fit:cover" onerror="this.src='https://via.placeholder.com/36'"></td>
+      <td>${a.playerName || (pl && pl.name) || "—"}</td>
+      <td>${a.text || ""}</td>
+      <td>${a.date || "—"}</td>
+      <td>
+        <button class="btn-save" style="padding:6px 10px;font-size:0.8rem" onclick="editAch('${a.id}')">✎</button>
+        <button class="btn-danger" onclick="deleteItem('achievements','${a.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join("") || "<tr><td colspan='5' style='text-align:center;opacity:0.5'>Нет достижений</td></tr>";
+}
+
+window.editAch = function(id) {
+  const a = (cache.achievements || []).find(x => x.id === id);
+  if (!a) return;
+  fillAchSelects();
+  document.getElementById("achId").value = a.id;
+  document.getElementById("achText").value = a.text || "";
+  document.getElementById("achPlayer").value = a.playerId || "";
+  document.getElementById("achTeam").value = a.teamId || "";
+  document.getElementById("achPlayerName").value = a.playerName || "";
+  document.getElementById("achDate").value = a.date || "";
+  document.getElementById("achPhotoUrl").value = a.photo || "";
+  document.getElementById("achFormTitle").textContent = "Редактировать достижение";
+};
+
+window.resetAchForm = function() {
+  document.getElementById("achForm")?.reset();
+  document.getElementById("achId").value = "";
+  document.getElementById("achPhotoUrl").value = "";
+  document.getElementById("achFormTitle").textContent = "Добавить достижение";
+};

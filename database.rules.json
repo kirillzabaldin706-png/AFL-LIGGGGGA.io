@@ -15,6 +15,10 @@
       ".read": true,
       ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')"
     },
+    "achievements": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')"
+    },
     "news": {
       ".read": true,
       ".write": "auth != null && (auth.token.email == 'AFL-LIGA@mail.ru' || auth.token.email == 'afl-liga@mail.ru')"

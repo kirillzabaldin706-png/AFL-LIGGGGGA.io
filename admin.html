@@ -81,6 +81,7 @@ body.admin-ready #aflBotPanel:not([hidden]){
       <button data-panel="teams" class="active">⚽ Команды</button>
       <button data-panel="matches">📅 Матчи</button>
       <button data-panel="players">👤 Игроки</button>
+      <button data-panel="achievements">🏅 Достижения</button>
       <button data-panel="news">📰 Новости</button>
       <button data-panel="ads">📢 Реклама</button>
       <button data-panel="tournaments">🏆 Турниры</button>
@@ -299,6 +300,51 @@ body.admin-ready #aflBotPanel:not([hidden]){
     </div>
 
     <!-- НОВОСТИ -->
+    <div id="panel-achievements" class="admin-panel">
+      <div class="admin-form">
+        <h3 id="achFormTitle">Добавить достижение</h3>
+        <form id="achForm">
+          <input type="hidden" id="achId">
+          <input type="hidden" id="achPhotoUrl">
+          <div class="form-group"><label>Текст достижения *</label>
+            <input type="text" id="achText" required placeholder="Забил 5-й мяч">
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Игрок</label>
+              <select id="achPlayer"><option value="">— выбрать —</option></select>
+            </div>
+            <div class="form-group"><label>Команда</label>
+              <select id="achTeam"><option value="">— из игрока / вручную —</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Имя (если без выбора игрока)</label>
+              <input type="text" id="achPlayerName" placeholder="Сёмочкин Тихон">
+            </div>
+            <div class="form-group"><label>Дата</label>
+              <input type="date" id="achDate">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Фото (если не из карточки игрока)</label>
+            <div class="upload-btn-wrap">
+              <label class="upload-btn">📷 Загрузить фото
+                <input type="file" id="achPhoto" accept="image/*">
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn-save">Сохранить</button>
+          <button type="button" class="btn-reset" onclick="resetAchForm()">Сбросить</button>
+        </form>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="admin-table" id="adminAchTable">
+          <thead><tr><th>Фото</th><th>Игрок</th><th>Текст</th><th>Дата</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
     <div id="panel-news" class="admin-panel">
       <input type="search" id="adminNewsSearch" class="admin-search-input" placeholder="🔍 Поиск новости..." autocomplete="off">
       <div class="admin-form">

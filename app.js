@@ -76,7 +76,7 @@ async function loadAllData() {
     return;
   }
   try {
-    const [teamsSnap, matchesSnap, newsSnap, adsSnap, playersSnap, totwSnap, staffSnap, settingsSnap] = await Promise.all([
+    const [teamsSnap, matchesSnap, newsSnap, adsSnap, playersSnap, totwSnap, staffSnap, settingsSnap, achievementsSnap] = await Promise.all([
       database.ref("teams").once("value"),
       database.ref("matches").once("value"),
       database.ref("news").once("value"),
@@ -84,7 +84,8 @@ async function loadAllData() {
       database.ref("players").once("value"),
       database.ref("teamOfTheRound").once("value"),
       database.ref("staff").once("value"),
-      database.ref("settings").once("value")
+      database.ref("settings").once("value"),
+      database.ref("achievements").once("value")
     ]);
 
     const teams = Object.entries(teamsSnap.val() || {}).map(([id, t]) => ({ id, ...t }));
@@ -117,6 +118,9 @@ async function loadAllData() {
     if (typeof renderPlayoffs === "function") renderPlayoffs(matches, teams, window.globalTournaments);
     renderStats(players);
     renderTeams(teams);
+    const achievements = Object.entries((typeof achievementsSnap !== "undefined" && achievementsSnap.val()) || {}).map(([id, x]) => ({ id, ...x }));
+    window.globalAchievements = achievements;
+    renderAchievements(achievements, players, teams);
     renderNews(news);
     renderAds(ads);
     loadPredictions(matches, teams);
@@ -168,6 +172,7 @@ function loadDemoData() {
   renderStats([]);
   renderTeams([]);
   renderNews([]);
+  if (typeof renderAchievements === 'function') renderAchievements([], [], []);
   renderAds([]);
   loadPredictions([], []);
   renderTeamOfTheRound([], []);
@@ -718,3 +723,85 @@ try {
 })();
 
 
+
+
+
+function renderAchievements(list, players, teams) {
+  const box = document.getElementById("achievements-carousel");
+  const dots = document.getElementById("achievements-dots");
+  if (!box) return;
+  const items = [...(list || [])].sort((a, b) => {
+    const da = a.date ? new Date(a.date).getTime() : 0;
+    const db = b.date ? new Date(b.date).getTime() : 0;
+    return db - da;
+  }).slice(0, 20);
+  if (!items.length) {
+    box.innerHTML = '<p class="empty-hint" style="text-align:center;opacity:.6">Пока нет достижений</p>';
+    if (dots) dots.innerHTML = "";
+    return;
+  }
+  const playersList = players || window.globalPlayers || [];
+  const teamsList = teams || window.globalTeams || [];
+
+  function photoOf(p) {
+    if (typeof getPlayerPhoto === "function" && p) return getPlayerPhoto(p);
+    const url = (p && p.photo) || "https://via.placeholder.com/200x220?text=?";
+    const blurred = p && p.consent === false;
+    return { url, blurred: !!blurred };
+  }
+
+  box.innerHTML = items.map((a, i) => {
+    const pl = playersList.find(p => p.id === a.playerId);
+    const team = teamsList.find(t => t.id === (a.teamId || (pl && pl.teamId)));
+    const name = a.playerName || (pl && pl.name) || "Игрок";
+    const teamName = a.teamName || (team && team.name) || "";
+    const text = a.text || a.title || "";
+    let dateStr = a.date || "";
+    try {
+      if (a.date) {
+        const d = new Date(a.date);
+        if (!isNaN(d)) dateStr = d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+      }
+    } catch (e) {}
+    const ph = photoOf(pl || { photo: a.photo, consent: a.consent !== false });
+    return `<div class="achievement-slide${i === 0 ? " active" : ""}" data-idx="${i}">
+      <div class="achievement-meta">
+        <span class="ach-date">${dateStr}</span>
+        <span class="ach-team">${teamName}</span>
+      </div>
+      <div class="achievement-photo-wrap">
+        <img src="${ph.url}" alt="" class="${ph.blurred ? "blurred" : ""}"
+             onerror="this.src='https://via.placeholder.com/200x220?text=?'">
+      </div>
+      <h3 class="achievement-name">${name}</h3>
+      <p class="achievement-text">${text}</p>
+    </div>`;
+  }).join("");
+
+  if (dots) {
+    dots.innerHTML = items.map((_, i) =>
+      `<button type="button" class="${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="Слайд ${i + 1}"></button>`
+    ).join("");
+  }
+
+  let cur = 0;
+  function go(n) {
+    const slides = box.querySelectorAll(".achievement-slide");
+    if (!slides.length) return;
+    cur = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+    if (dots) dots.querySelectorAll("button").forEach((b, i) => b.classList.toggle("active", i === cur));
+  }
+  if (dots) {
+    dots.querySelectorAll("button").forEach(b => {
+      b.onclick = () => go(Number(b.dataset.idx));
+    });
+  }
+  // autoplay
+  if (box._achTimer) clearInterval(box._achTimer);
+  if (items.length > 1) {
+    box._achTimer = setInterval(() => go(cur + 1), 5000);
+  }
+  // swipe-ish click sides optional
+  window._achGo = go;
+}

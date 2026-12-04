@@ -1643,3 +1643,95 @@ a.btn-admin-link:active {
     font-size: 0.8rem !important;
   }
 }
+
+/* ===== Недавние достижения ===== */
+.achievements-section { background: #fff; }
+.achievements-carousel {
+  max-width: 420px;
+  margin: 0 auto;
+  position: relative;
+  min-height: 320px;
+}
+.achievement-slide {
+  display: none;
+  text-align: center;
+  padding: 8px 12px 16px;
+  animation: achFade .35s ease;
+}
+.achievement-slide.active { display: block; }
+@keyframes achFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.achievement-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-muted, #64748b);
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.achievement-meta .ach-team { font-weight: 600; color: var(--primary, #1e3a5f); }
+.achievement-photo-wrap {
+  width: 200px;
+  height: 220px;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+.achievement-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.achievement-photo-wrap img.blurred { filter: blur(12px); }
+.achievement-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary, #1e3a5f);
+  margin: 0 0 6px;
+}
+.achievement-text {
+  font-size: 0.95rem;
+  color: var(--text-muted, #64748b);
+  margin: 0;
+}
+.achievements-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.achievements-dots button {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  padding: 0;
+  cursor: pointer;
+  transition: .2s;
+}
+.achievements-dots button.active {
+  width: 22px;
+  background: var(--accent, #e63946);
+}
+.ach-nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ach-nav button {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
